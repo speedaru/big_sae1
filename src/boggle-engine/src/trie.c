@@ -16,14 +16,14 @@ static void trie_free_node(BglTrieNode* root);
 /**
  * @brief walk to the bottom of the tree or return NULL if word not found
  */
-static const BglTrieNode* trie_walk(const BglTrieNode* root, const char* letters);
+static const BglTrieNode* trie_walk(const BglTrieNode* root, const char* letters, size_t len);
 
-void bgl_trie_init(BglTrie* this) {
+void bgl_trie_create(BglTrie* this) {
     assert(this);
 
     BglTrieNode* root = (BglTrieNode*)BGL_MALLOC(sizeof(BglTrieNode));
     if (!root) {
-        BGL_LOG_E("failed to allocate root for trie\n");
+        BGL_LOG_E("failed to allocate root for trie");
         return;
     }
 
@@ -33,14 +33,14 @@ void bgl_trie_init(BglTrie* this) {
         .word_count = 0
     };
 
-    BGL_LOG_T("initialized bgl trie\n");
+    BGL_LOG_T("initialized bgl trie");
 }
 
 void bgl_trie_destroy(BglTrie* this) {
     assert(this);
 
     if (!this ->root) {
-        BGL_LOG_W("trying to destroy uninitialized trie\n");
+        BGL_LOG_W("trying to destroy uninitialized trie");
         return;
     }
 
@@ -49,20 +49,19 @@ void bgl_trie_destroy(BglTrie* this) {
     this->root = NULL; // null out to avoid use after free
     this->word_count = 0;
 
-    BGL_LOG_T("destroyed bgl trie\n");
+    BGL_LOG_T("destroyed bgl trie");
 }
 
-void bgl_trie_insert(BglTrie* this, const char* word, double weight) {
+void bgl_trie_insert_str(BglTrie* this, const char* word, size_t len, double weight) {
     assert(this && this->root);
 
     BglTrieNode* current = this->root;
 
     // insert word
-    const size_t len = strlen(word);
     for (const char* it = word; it < word + len; it++) {
         int idx = letter_idx(*it);
         if (idx < 0) {
-            BGL_LOG_E("invalid char '%c' in word \"%s\", aborting insert\n", *it, word);
+            BGL_LOG_E("invalid char '%c' in word \"%.*s\", aborting insert", *it, (int)len, word);
             return;
         }
 
@@ -71,7 +70,7 @@ void bgl_trie_insert(BglTrie* this, const char* word, double weight) {
         if (!*slot) {
             BglTrieNode* node = (BglTrieNode*)BGL_MALLOC(sizeof(BglTrieNode));
             if (!node) {
-                BGL_LOG_E("failed to allocate node for letter %c\n", *it);
+                BGL_LOG_E("failed to allocate node for letter %c", *it);
                 return;
             }
 
@@ -95,25 +94,41 @@ void bgl_trie_insert(BglTrie* this, const char* word, double weight) {
     }
 }
 
-bool bgl_trie_contains(const BglTrie* this, const char* word) {
+void bgl_trie_insert_cstr(BglTrie* trie, const char* word, double weight) {
+    bgl_trie_insert_str(trie, word, strlen(word), weight);
+}
+
+bool bgl_trie_contains_str(const BglTrie* this, const char* word, size_t len) {
     assert(this && this->root);
-    const BglTrieNode* bottom = trie_walk(this->root, word);
+    const BglTrieNode* bottom = trie_walk(this->root, word, len);
 
     return bottom != NULL && bottom->is_word;
 }
 
-bool bgl_trie_has_prefix(const BglTrie* this, const char* prefix) {
+bool bgl_trie_contains_cstr(const BglTrie* trie, const char* word) {
+    return bgl_trie_contains_str(trie, word, strlen(word));
+}
+
+bool bgl_trie_has_prefix_str(const BglTrie* this, const char* prefix, size_t len) {
     assert(this && this->root);
-    const BglTrieNode* bottom = trie_walk(this->root, prefix);
+    const BglTrieNode* bottom = trie_walk(this->root, prefix, len);
 
     return bottom != NULL;
 }
 
-double bgl_trie_word_weight(const BglTrie* this, const char* word) {
+bool bgl_trie_has_prefix_cstr(const BglTrie* trie, const char* word) {
+    return bgl_trie_has_prefix_str(trie, word, strlen(word));
+}
+
+double bgl_trie_word_weight_str(const BglTrie* this, const char* word, size_t len) {
     assert(this && this->root);
-    const BglTrieNode* bottom = trie_walk(this->root, word);
+    const BglTrieNode* bottom = trie_walk(this->root, word, len);
 
     return bottom && bottom->is_word ? bottom->weight : 0.0;
+}
+
+double bgl_trie_word_weight_cstr(const BglTrie* trie, const char* word) {
+    return bgl_trie_word_weight_str(trie, word, strlen(word));
 }
 
 
@@ -143,10 +158,9 @@ static void trie_free_node(BglTrieNode* root) {
     BGL_FREE(root);
 }
 
-static const BglTrieNode* trie_walk(const BglTrieNode* root, const char* letters) {
+static const BglTrieNode* trie_walk(const BglTrieNode* root, const char* letters, size_t len) {
     const BglTrieNode* current = root;
 
-    const size_t len = strlen(letters);
     for (const char* it = letters; it < letters + len; it++) {
         int idx = letter_idx(*it);
         if (idx < 0) {

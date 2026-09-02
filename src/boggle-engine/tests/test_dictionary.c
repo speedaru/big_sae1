@@ -22,54 +22,54 @@ static int double_eq(double a, double b) {
 #define FIXTURE(name) BGL_TEST_FIXTURES_DIR "/" name
 
 static void test_load_valid_file(void) {
-    BglDictionary* dict = bgl_dictionary_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
     CHECK(dict != NULL);
-    bgl_dictionary_destroy(dict);
+    bgl_dict_destroy(dict);
 }
 
 /* Assumed contract: load() returns NULL rather than crashing when the
  * file can't be opened. Not documented in dictionary.h yet -- worth
  * pinning down explicitly there once bgl_dictionary_load is written. */
 static void test_load_missing_file_returns_null(void) {
-    BglDictionary* dict = bgl_dictionary_load(FIXTURE("does_not_exist.txt"));
+    BglDictionary* dict = bgl_dict_load(FIXTURE("does_not_exist.txt"));
     CHECK(dict == NULL);
 }
 
 static void test_contains(void) {
-    BglDictionary* dict = bgl_dictionary_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
     CHECK(dict != NULL);
 
-    CHECK(bgl_dictionary_contains(dict, "cat"));
-    CHECK(bgl_dictionary_contains(dict, "car"));
-    CHECK(bgl_dictionary_contains(dict, "cats"));
-    CHECK(bgl_dictionary_contains(dict, "dog"));
-    CHECK(!bgl_dictionary_contains(dict, "ca"));    /* prefix only, not a word */
-    CHECK(!bgl_dictionary_contains(dict, "mouse")); /* not in the fixture */
+    CHECK(bgl_dict_contains(dict, "cat"));
+    CHECK(bgl_dict_contains(dict, "car"));
+    CHECK(bgl_dict_contains(dict, "cats"));
+    CHECK(bgl_dict_contains(dict, "dog"));
+    CHECK(!bgl_dict_contains(dict, "ca"));    /* prefix only, not a word */
+    CHECK(!bgl_dict_contains(dict, "mouse")); /* not in the fixture */
 
-    bgl_dictionary_destroy(dict);
+    bgl_dict_destroy(dict);
 }
 
 static void test_has_prefix(void) {
-    BglDictionary* dict = bgl_dictionary_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
     CHECK(dict != NULL);
 
-    CHECK(bgl_dictionary_has_prefix(dict, "ca"));
-    CHECK(bgl_dictionary_has_prefix(dict, "cat"));
-    CHECK(bgl_dictionary_has_prefix(dict, "d"));
-    CHECK(!bgl_dictionary_has_prefix(dict, "xyz"));
+    CHECK(bgl_dict_has_prefix(dict, "ca"));
+    CHECK(bgl_dict_has_prefix(dict, "cat"));
+    CHECK(bgl_dict_has_prefix(dict, "d"));
+    CHECK(!bgl_dict_has_prefix(dict, "xyz"));
 
-    bgl_dictionary_destroy(dict);
+    bgl_dict_destroy(dict);
 }
 
 static void test_word_weight(void) {
-    BglDictionary* dict = bgl_dictionary_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
     CHECK(dict != NULL);
 
-    CHECK(double_eq(bgl_dictionary_word_weight(dict, "cat"), 2.5));
-    CHECK(double_eq(bgl_dictionary_word_weight(dict, "dog"), 4.0));
-    CHECK(double_eq(bgl_dictionary_word_weight(dict, "mouse"), 0.0)); /* not present */
+    CHECK(double_eq(bgl_dict_word_weight(dict, "cat"), 2.5));
+    CHECK(double_eq(bgl_dict_word_weight(dict, "dog"), 4.0));
+    CHECK(double_eq(bgl_dict_word_weight(dict, "mouse"), 0.0)); /* not present */
 
-    bgl_dictionary_destroy(dict);
+    bgl_dict_destroy(dict);
 }
 
 int main(void) {
