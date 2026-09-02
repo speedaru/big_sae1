@@ -1,0 +1,9 @@
+# file extensions
+*.vcxproj.user
+
+*CLAUDE.md
+
+*.vs/
+*build/
+*intermediate/
+
