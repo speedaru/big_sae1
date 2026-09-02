@@ -24,11 +24,19 @@ typedef struct {
     size_t word_count;
 } BglTrie;
 
-BGL_API void bgl_trie_init(BglTrie* trie);
+BGL_API void bgl_trie_create(BglTrie* trie);
 BGL_API void bgl_trie_destroy(BglTrie* trie);
-BGL_API void bgl_trie_insert(BglTrie* trie, const char* word, double weight);
-BGL_API bool bgl_trie_contains(const BglTrie* trie, const char* word);
-BGL_API bool bgl_trie_has_prefix(const BglTrie* trie, const char* prefix);
-BGL_API double bgl_trie_word_weight(const BglTrie* trie, const char* word);
+
+BGL_API void bgl_trie_insert_str(BglTrie* trie, const char* word, size_t len, double weight);
+BGL_API void bgl_trie_insert_cstr(BglTrie* trie, const char* word, double weight);
+
+BGL_API bool bgl_trie_contains_str(const BglTrie* trie, const char* word, size_t len);
+BGL_API bool bgl_trie_contains_cstr(const BglTrie* trie, const char* word);
+
+BGL_API bool bgl_trie_has_prefix_str(const BglTrie* trie, const char* prefix, size_t len);
+BGL_API bool bgl_trie_has_prefix_cstr(const BglTrie* trie, const char* prefix);
+
+BGL_API double bgl_trie_word_weight_str(const BglTrie* trie, const char* word, size_t len);
+BGL_API double bgl_trie_word_weight_cstr(const BglTrie* trie, const char* word);
 
 #endif /* BGL_TRIE_H */

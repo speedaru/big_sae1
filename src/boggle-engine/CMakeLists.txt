@@ -34,7 +34,14 @@ set(BOGGLE_LIB_SOURCES
     src/trie.c
     src/log.c
     src/alloc.c
+    src/tokenizer.c
 )
+
+if(WIN32)
+    list(APPEND BOGGLE_LIB_SOURCES src/io_win32.c)
+else()
+    list(APPEND BOGGLE_LIB_SOURCES src/io_unix.c)
+endif()
 
 set(BOGGLE_LIB_HEADERS
     include/boggle/boggle.h
@@ -46,6 +53,8 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/score.h
     include/boggle/log.h
     include/boggle/alloc.h
+    include/boggle/io.h
+    include/boggle/tokenizer.h
     src/trie.h
 )
 
