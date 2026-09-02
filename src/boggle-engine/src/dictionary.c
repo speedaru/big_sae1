@@ -38,8 +38,6 @@ BglDictionary* bgl_dict_load(const char* path) {
     }
 
     // parse
-    // split on '\n' regardless of platform: the file's line endings depend
-    // on how it was authored/checked out, not on the OS we're compiling for
     BglTokenizer* fileTokenizer = bgl_tokenizer_create(data, size, "\n");
     BglTokenizer* lineTokenizer = bgl_tokenizer_create(NULL, 0, " ");
     BglToken line, word, weight;
