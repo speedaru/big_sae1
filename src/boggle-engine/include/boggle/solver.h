@@ -1,5 +1,5 @@
-#ifndef BOGGLE_SOLVER_H
-#define BOGGLE_SOLVER_H
+#ifndef BGL_SOLVER_H
+#define BGL_SOLVER_H
 
 #include <stddef.h>
 
@@ -13,26 +13,26 @@ extern "C" {
 
 /* One word found while exhaustively solving a grid. */
 typedef struct {
-    char *word;
+    char* word;
     double weight;
-    BogglePath path;
-} BoggleFoundWord;
+    BglPath path;
+} BglFoundWord;
 
-/* Growable collection of BoggleFoundWord, owned and freed as a unit. */
+/* Growable collection of BglFoundWord, owned and freed as a unit. */
 typedef struct {
-    BoggleFoundWord *items;
+    BglFoundWord* items;
     size_t count;
     size_t capacity;
-} BoggleWordList;
+} BglWordList;
 
 /* Exhaustively finds every word in `dict` reachable by a valid path on
  * `grid` (module L1.3: "Recherche des solutions d'une matrice"). */
-BOGGLE_API BoggleWordList *boggle_solve(const BoggleGrid *grid, const BoggleDictionary *dict);
+BGL_API BglWordList* bgl_solve(const BglGrid* grid, const BglDictionary* dict);
 
-BOGGLE_API void boggle_word_list_destroy(BoggleWordList *list);
+BGL_API void bgl_word_list_destroy(BglWordList* list);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* BOGGLE_SOLVER_H */
+#endif /* BGL_SOLVER_H */
