@@ -1,0 +1,56 @@
+[
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\grid.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\grid.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/grid.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/grid.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\dictionary.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\dictionary.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/dictionary.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/dictionary.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\validator.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\validator.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/validator.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/validator.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\solver.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\solver.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/solver.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/solver.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\score.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\score.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/score.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/score.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\trie2.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\trie2.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/trie2.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/trie2.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\log.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\log.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/log.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/log.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_BUILDING_DLL -DBGL_HOOK_MALLOC -Dboggle_EXPORTS -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -fvisibility=hidden -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle.dir\\src\\alloc.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\alloc.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/alloc.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle.dir/src/alloc.c.obj"
+},
+{
+  "directory": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja",
+  "command": "C:\\mingw64\\bin\\gcc.exe -DBGL_HOOK_MALLOC -IC:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/include -g -std=c11 -Wall -Wextra -Wpedantic -o CMakeFiles\\boggle_cli.dir\\src\\cli\\main.c.obj -c C:\\Users\\speedaru\\Desktop\\uni2\\sae\\big_sae\\src\\boggle-engine\\src\\cli\\main.c",
+  "file": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/src/cli/main.c",
+  "output": "C:/Users/speedaru/Desktop/uni2/sae/big_sae/src/boggle-engine/build-ninja/CMakeFiles/boggle_cli.dir/src/cli/main.c.obj"
+}
+]

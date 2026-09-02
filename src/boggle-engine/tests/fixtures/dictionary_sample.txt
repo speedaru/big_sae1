@@ -1,0 +1,11 @@
+# Sample weighted dictionary fixture for test_dictionary.c.
+#
+# PROVISIONAL FORMAT: "<word> <weight>" per line, '#' comments and blank
+# lines ignored. This is a placeholder until L1 bis's real output format
+# is known -- when it lands, update bgl_dictionary_load's parser and this
+# fixture (and the format note in include/boggle/dictionary.h) together.
+
+cat 2.5
+car 1.0
+cats 3.0
+dog 4.0

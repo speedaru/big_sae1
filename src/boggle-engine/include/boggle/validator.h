@@ -1,5 +1,5 @@
-#ifndef BOGGLE_VALIDATOR_H
-#define BOGGLE_VALIDATOR_H
+#ifndef BGL_VALIDATOR_H
+#define BGL_VALIDATOR_H
 
 #include <stdbool.h>
 
@@ -14,16 +14,16 @@ extern "C" {
 /* Checks whether `word` can be spelled out on `grid` via an 8-connected,
  * non-repeating path AND exists in `dict`. If `out_path` is non-NULL and
  * the word is valid, it is filled with the path found (caller then owns
- * it and must release it with boggle_path_destroy). */
-BOGGLE_API bool boggle_validate_word(
-    const BoggleGrid *grid,
-    const BoggleDictionary *dict,
-    const char *word,
-    BogglePath *out_path
+ * it and must release it with bgl_path_destroy). */
+BGL_API bool bgl_validate_word(
+    const BglGrid* grid,
+    const BglDictionary* dict,
+    const char* word,
+    BglPath* out_path
 );
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* BOGGLE_VALIDATOR_H */
+#endif /* BGL_VALIDATOR_H */

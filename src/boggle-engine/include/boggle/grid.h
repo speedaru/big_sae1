@@ -1,5 +1,5 @@
-#ifndef BOGGLE_GRID_H
-#define BOGGLE_GRID_H
+#ifndef BGL_GRID_H
+#define BGL_GRID_H
 
 #include <stddef.h>
 
@@ -13,54 +13,54 @@ extern "C" {
 typedef struct {
     int row;
     int col;
-} BogglePos;
+} BglPos;
 
 /* An 8-connected, non-repeating sequence of positions spelling out a word. */
 typedef struct {
-    BogglePos *positions;
+    BglPos* positions;
     size_t length;
-} BogglePath;
+} BglPath;
 
 /* Draw weight for one letter, used when generating a random grid. */
 typedef struct {
     char letter;
     double weight;
-} BoggleLetterFrequency;
+} BglLetterFrequency;
 
 /* An L x C grid of letters, stored row-major in a flat array. */
 typedef struct {
     int rows;
     int cols;
-    char *cells; /* rows * cols entries; cells[row * cols + col] */
-} BoggleGrid;
+    char* cells; /* rows * cols entries; cells[row * cols + col] */
+} BglGrid;
 
-BOGGLE_API BoggleGrid *boggle_grid_create(int rows, int cols);
+BGL_API BglGrid* bgl_grid_create(int rows, int cols);
 
-BOGGLE_API BoggleGrid *boggle_grid_generate_random(
+BGL_API BglGrid* bgl_grid_generate_random(
     int rows,
     int cols,
-    const BoggleLetterFrequency *frequencies,
+    const BglLetterFrequency* frequencies,
     size_t frequency_count
 );
 
-BOGGLE_API void boggle_grid_destroy(BoggleGrid *grid);
+BGL_API void bgl_grid_destroy(BglGrid* grid);
 
-BOGGLE_API char boggle_grid_at(const BoggleGrid *grid, int row, int col);
+BGL_API char bgl_grid_at(const BglGrid* grid, int row, int col);
 
-BOGGLE_API void boggle_grid_set(BoggleGrid *grid, int row, int col, char letter);
+BGL_API void bgl_grid_set(BglGrid* grid, int row, int col, char letter);
 
 /* Fills out_neighbors with the in-bounds 8-connected neighbors of pos and
  * returns how many were written (at most 8). */
-BOGGLE_API int boggle_grid_neighbors(
-    const BoggleGrid *grid,
-    BogglePos pos,
-    BogglePos out_neighbors[8]
+BGL_API int bgl_grid_neighbors(
+    const BglGrid* grid,
+    BglPos pos,
+    BglPos out_neighbors[8]
 );
 
-BOGGLE_API void boggle_path_destroy(BogglePath *path);
+BGL_API void bgl_path_destroy(BglPath* path);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* BOGGLE_GRID_H */
+#endif /* BGL_GRID_H */

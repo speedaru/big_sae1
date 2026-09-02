@@ -17,6 +17,8 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "RelWithDebInfo" "MinSizeRel")
 endif()
 
+enable_testing()
+
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
@@ -30,6 +32,8 @@ set(BOGGLE_LIB_SOURCES
     src/solver.c
     src/score.c
     src/trie.c
+    src/log.c
+    src/alloc.c
 )
 
 set(BOGGLE_LIB_HEADERS
@@ -40,6 +44,8 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/validator.h
     include/boggle/solver.h
     include/boggle/score.h
+    include/boggle/log.h
+    include/boggle/alloc.h
     src/trie.h
 )
 
@@ -63,11 +69,13 @@ target_include_directories(boggle
 set_target_properties(boggle PROPERTIES
     C_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON
-    WINDOWS_EXPORT_ALL_SYMBOLS ON
     OUTPUT_NAME "boggle"
 )
 
-target_compile_definitions(boggle PRIVATE BOGGLE_BUILDING_DLL)
+target_compile_definitions(boggle PRIVATE
+    BGL_BUILDING_DLL
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
 
 # --- boggle_cli: CLI executable -----------------------------------------
 # Command-line front-end used to exercise the engine directly (grid
@@ -80,16 +88,50 @@ add_executable(boggle_cli
 
 target_link_libraries(boggle_cli PRIVATE boggle)
 
+target_compile_definitions(boggle_cli PRIVATE
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
+
+# --- test_trie: trie unit test ------------------------------------------
+# Exercises the private trie (src/trie.h) directly via the shared library.
+
+add_executable(test_trie
+    tests/test_trie.c
+)
+
+target_include_directories(test_trie PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(test_trie PRIVATE boggle)
+
+add_test(NAME trie COMMAND test_trie)
+
+# --- test_grid / test_dictionary: unit tests -----------------------------
+
+add_executable(test_grid
+    tests/test_grid.c
+)
+target_link_libraries(test_grid PRIVATE boggle)
+add_test(NAME grid COMMAND test_grid)
+
+add_executable(test_dictionary
+    tests/test_dictionary.c
+)
+target_link_libraries(test_dictionary PRIVATE boggle)
+target_compile_definitions(test_dictionary PRIVATE
+    BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+)
+add_test(NAME dictionary COMMAND test_dictionary)
+
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli)
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
         target_compile_options(${_boggle_target} PRIVATE /W4)
+        target_compile_definitions(${_boggle_target} PRIVATE _CRT_SECURE_NO_WARNINGS)
     endif()
 endforeach()
 
-# NOTE: tests/ is not wired up to this build yet (its files are still
-# empty placeholders). Once they have content, add a test executable
-# per file, linked against `boggle`, and register them with add_test().
+# NOTE: test_trie, test_grid, and test_dictionary are wired up; the
+# validator/solver/score tests/*.c files are still empty placeholders.
+# Add a test executable per file the same way once they have content.

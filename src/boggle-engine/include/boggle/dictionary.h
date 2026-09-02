@@ -1,32 +1,17 @@
-#ifndef BOGGLE_DICTIONARY_H
-#define BOGGLE_DICTIONARY_H
+#ifndef BGL_DICTIONARY_H
+#define BGL_DICTIONARY_H
 
 #include <stdbool.h>
 
-#include "boggle/export.h"
+#include <boggle/export.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+// opaque handle
+typedef struct BglDictionary BglDictionary;
 
-/* Opaque handle: a weighted word dictionary (trie-backed), typically
- * produced by the L1 bis module and loaded from a file. Internals are
- * not exposed so the underlying structure can change without breaking
- * callers (the CLI, or the L3 web server via FFI). */
-typedef struct BoggleDictionary BoggleDictionary;
+BGL_API BglDictionary* bgl_dictionary_load(const char* path);
+BGL_API void bgl_dictionary_destroy(BglDictionary* this);
+BGL_API bool bgl_dictionary_contains(const BglDictionary* this, const char* word);
+BGL_API bool bgl_dictionary_has_prefix(const BglDictionary* this, const char* prefix);
+BGL_API double bgl_dictionary_word_weight(const BglDictionary* this, const char* word);
 
-BOGGLE_API BoggleDictionary *boggle_dictionary_load(const char *path);
-
-BOGGLE_API void boggle_dictionary_destroy(BoggleDictionary *dict);
-
-BOGGLE_API bool boggle_dictionary_contains(const BoggleDictionary *dict, const char *word);
-
-BOGGLE_API bool boggle_dictionary_has_prefix(const BoggleDictionary *dict, const char *prefix);
-
-BOGGLE_API double boggle_dictionary_word_weight(const BoggleDictionary *dict, const char *word);
-
-#ifdef __cplusplus
-}
-#endif
-
-#endif /* BOGGLE_DICTIONARY_H */
+#endif /* BGL_DICTIONARY_H */
