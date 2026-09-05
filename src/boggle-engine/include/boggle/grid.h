@@ -3,23 +3,18 @@
 
 #include <stddef.h>
 
-#include "boggle/export.h"
+#include <boggle/export.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-/* A single cell coordinate on a grid (0-indexed). */
 typedef struct {
     int row;
     int col;
 } BglPos;
 
-/* An 8-connected, non-repeating sequence of positions spelling out a word. */
-typedef struct {
-    BglPos* positions;
-    size_t length;
-} BglPath;
+// /* An 8-connected, non-repeating sequence of positions spelling out a word. */
+// typedef struct {
+//     size_t length;
+//     BglPos positions[];
+// } BglPath;
 
 /* Draw weight for one letter, used when generating a random grid. */
 typedef struct {
@@ -27,21 +22,16 @@ typedef struct {
     double weight;
 } BglLetterFrequency;
 
-/* An L x C grid of letters, stored row-major in a flat array. */
+/* L x C grid of letters, stored row-major in a flat array */
 typedef struct {
     int rows;
     int cols;
-    char* cells; /* rows * cols entries; cells[row * cols + col] */
+    char cells[];
 } BglGrid;
 
 BGL_API BglGrid* bgl_grid_create(int rows, int cols);
 
-BGL_API BglGrid* bgl_grid_generate_random(
-    int rows,
-    int cols,
-    const BglLetterFrequency* frequencies,
-    size_t frequency_count
-);
+BGL_API BglGrid* bgl_grid_generate_random(const BglLetterFrequency* frequencies, size_t frequency_count);
 
 BGL_API void bgl_grid_destroy(BglGrid* grid);
 
@@ -57,10 +47,7 @@ BGL_API int bgl_grid_neighbors(
     BglPos out_neighbors[8]
 );
 
-BGL_API void bgl_path_destroy(BglPath* path);
+// BGL_API void bgl_path_destroy(BglPath* path);
 
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* BGL_GRID_H */
