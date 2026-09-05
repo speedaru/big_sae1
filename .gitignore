@@ -1,6 +1,7 @@
 # file extensions
 *.vcxproj.user
 
+*.clangd
 
 *.vs/
 *build/
