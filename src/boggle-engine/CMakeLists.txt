@@ -35,6 +35,7 @@ set(BOGGLE_LIB_SOURCES
     src/log.c
     src/alloc.c
     src/tokenizer.c
+    src/random.c
 )
 
 if(WIN32)
@@ -55,6 +56,7 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/alloc.h
     include/boggle/io.h
     include/boggle/tokenizer.h
+    include/boggle/random.h
     src/trie.h
 )
 
