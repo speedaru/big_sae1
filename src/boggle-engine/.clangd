@@ -1,3 +1,0 @@
-CompileFlags:
-  CompilationDatabase: build-ninja
-  Add: [-Iinclude, -std=c11]
