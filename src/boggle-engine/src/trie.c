@@ -6,8 +6,6 @@
 #include <boggle/alloc.h>
 #include <boggle/log.h>
 
-static int letter_idx(char ch);
-
 /**
  * @brief free the whole tree
  */
@@ -17,6 +15,14 @@ static void trie_free_node(BglTrieNode* root);
  * @brief walk to the bottom of the tree or return NULL if word not found
  */
 static const BglTrieNode* trie_walk(const BglTrieNode* root, const char* letters, size_t len);
+
+
+int bgl_trie_calc_letter_idx(char letter) {
+    if (!(('a' <= letter && letter <= 'z') || ('A' <= letter && letter <= 'Z'))) {
+        return -1;
+    }
+    return tolower((unsigned char)letter) - 'a';
+}
 
 void bgl_trie_create(BglTrie* this) {
     assert(this);
@@ -59,7 +65,7 @@ void bgl_trie_insert_str(BglTrie* this, const char* word, size_t len, double wei
 
     // insert word
     for (const char* it = word; it < word + len; it++) {
-        int idx = letter_idx(*it);
+        int idx = bgl_trie_calc_letter_idx(*it);
         if (idx < 0) {
             BGL_LOG_E("invalid char '%c' in word \"%.*s\", aborting insert", *it, (int)len, word);
             return;
@@ -132,13 +138,6 @@ double bgl_trie_word_weight_cstr(const BglTrie* trie, const char* word) {
 }
 
 
-static int letter_idx(char ch) {
-    if (!(('a' <= ch && ch <= 'z') || ('A' <= ch && ch <= 'Z'))) {
-        return -1;
-    }
-    return tolower((unsigned char)ch) - 'a';
-}
-
 static void trie_free_node(BglTrieNode* root) {
     if (!root) {
         return;
@@ -162,7 +161,7 @@ static const BglTrieNode* trie_walk(const BglTrieNode* root, const char* letters
     const BglTrieNode* current = root;
 
     for (const char* it = letters; it < letters + len; it++) {
-        int idx = letter_idx(*it);
+        int idx = bgl_trie_calc_letter_idx(*it);
         if (idx < 0) {
             return NULL;
         }

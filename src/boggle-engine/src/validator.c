@@ -14,6 +14,7 @@ static bool path_contains_pos(const BglPath* path, BglPos pos);
  */
 static bool grid_dfs(const BglGrid* grid, BglPos pos, const char* word, size_t wordLen, BglPath* path);
 
+
 bool bgl_validate_word(const BglGrid* grid, const BglDictionary* dict, const char* word, BglPath* out_path) {
     if (!grid || !dict || !word) {
         BGL_LOG_E("can't validate word because grid or dict or word were null");

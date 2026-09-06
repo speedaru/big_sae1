@@ -15,6 +15,7 @@ typedef struct BglDictionary {
 
 static double bgl_strtof(const char* start, const char* end);
 
+
 BglDictionary* bgl_dict_load(const char* path) {
     BglDictionary* dic = (BglDictionary*)BGL_MALLOC(sizeof(BglDictionary));
     if (!dic) {
@@ -103,6 +104,10 @@ double bgl_dict_word_weight(const BglDictionary* this, const char* word) {
     return bgl_trie_word_weight_cstr(&this->trie, word);
 }
 
+const BglTrie* bgl_dict_get_trie(const BglDictionary* this) {
+    return &this->trie;
+}
+
 
 static double bgl_strtof(const char* start, const char* end) {
     assert(end >= start);
@@ -116,3 +121,4 @@ static double bgl_strtof(const char* start, const char* end) {
 
     return strtof(buff, NULL);
 }
+
