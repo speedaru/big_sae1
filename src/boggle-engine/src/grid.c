@@ -9,6 +9,7 @@ static bool grid_valid_pos(const BglGrid* grid, int row, int col) {
     return row >= 0 && row < grid->rows && col >= 0 && col < grid->cols;
 }
 
+
 BglGrid* bgl_grid_create(int rows, int cols) {
     // rows and cols must be >= 1
     if (rows < 1 || cols < 1) {
@@ -92,7 +93,7 @@ cleanup:
 
 char bgl_grid_at(const BglGrid* grid, int row, int col) {
     if (!grid_valid_pos(grid, row, col)) {
-        BGL_LOG_W("trying to access grid at (%d, %d) but grid dimensions are %d x %d", row, col, grid->rows, grid->cols);
+        BGL_LOG_W("trying to access grid (at) at (%d, %d) but grid dimensions are %d x %d", row, col, grid->rows, grid->cols);
         return '0';
     }
 
@@ -101,7 +102,7 @@ char bgl_grid_at(const BglGrid* grid, int row, int col) {
 
 void bgl_grid_set(BglGrid* grid, int row, int col, char letter) {
     if (!grid_valid_pos(grid, row, col)) {
-        BGL_LOG_W("trying to access grid at (%d, %d) but grid dimensions are %d x %d", row, col, grid->rows, grid->cols);
+        BGL_LOG_W("trying to access grid (set) at (%d, %d) but grid dimensions are %d x %d", row, col, grid->rows, grid->cols);
         return;
     }
 

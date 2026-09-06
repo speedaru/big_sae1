@@ -141,9 +141,19 @@ target_compile_definitions(test_validator PRIVATE
 )
 add_test(NAME validator COMMAND test_validator)
 
+add_executable(test_solver
+    tests/test_solver.c
+)
+target_link_libraries(test_solver PRIVATE boggle)
+target_compile_definitions(test_solver PRIVATE
+    BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
+add_test(NAME solver COMMAND test_solver)
+
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator)
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
