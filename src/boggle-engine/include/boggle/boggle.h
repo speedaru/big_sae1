@@ -8,8 +8,8 @@
 #include "boggle/alloc.h"
 #include "boggle/grid.h"
 #include "boggle/dictionary.h"
-#include "boggle/validator.h"
-#include "boggle/solver.h"
-#include "boggle/score.h"
+// #include "boggle/validator.h"
+// #include "boggle/solver.h"
+// #include "boggle/score.h"
 
 #endif /* BGL_H */
