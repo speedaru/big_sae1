@@ -1,0 +1,19 @@
+# Dictionary fixture for test_validator.c.
+# "cac" is a nonsense test-only word used purely to force a path that would
+# require reusing a grid cell (see test_no_repeat_cell_in_path).
+
+cat 2.5
+cot 1.0
+car 1.5
+cac 1.0
+
+joie 2.0
+joies 2.0
+joue 1.0
+mie 1.0
+miel 1.0
+jai 1.0
+lien 1.0
+liens 1.0
+lie 1.0
+siens 1.0

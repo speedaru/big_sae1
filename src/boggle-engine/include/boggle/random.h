@@ -33,7 +33,7 @@ BGL_API int bgl_random_range(BglRandom* rng, int min, int max);
 typedef struct BglRandomWD BglRandomWD;
 
 /**
- * @brief builds a weighted distribution over `count` items
+ * @brief builds a weighted distribution over count items
  * @return NULL on failure
  */
 BGL_API BglRandomWD* bgl_random_wd_create(const double* weights, size_t count);

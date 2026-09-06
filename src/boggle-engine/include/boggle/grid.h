@@ -6,16 +6,19 @@
 
 #include <boggle/export.h>
 
+#define BGL_GRID_NEIGHBOR_COUNT 8
+#define BGL_PATH_MAX_LENGTH 8
+
 typedef struct {
     int row;
     int col;
 } BglPos;
 
-// /* An 8-connected, non-repeating sequence of positions spelling out a word. */
-// typedef struct {
-//     size_t length;
-//     BglPos positions[];
-// } BglPath;
+// a connected, non-repeating sequence of positions (max BGL_PATH_MAX_LENGTH) spelling a word
+typedef struct {
+    size_t length;
+    BglPos positions[BGL_PATH_MAX_LENGTH];
+} BglPath;
 
 // weight for one letter, used when generating a random grid
 typedef struct {
@@ -46,7 +49,7 @@ BGL_API char bgl_grid_at(const BglGrid* grid, int row, int col);
 BGL_API void bgl_grid_set(BglGrid* grid, int row, int col, char letter);
 
 // fills out_neighbors with the connected neighbors of pos and returns how many were written
-BGL_API int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[8]);
+BGL_API int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[BGL_GRID_NEIGHBOR_COUNT]);
 
 // BGL_API void bgl_path_destroy(BglPath* path);
 
