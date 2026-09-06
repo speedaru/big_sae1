@@ -2,6 +2,7 @@
 *.vcxproj.user
 
 *CLAUDE.md
+*.clangd
 
 *.vs/
 *build/
