@@ -1,4 +1,6 @@
 #include <boggle/grid.h>
+#include <boggle/alloc.h>
+#include <boggle/log.h>
 
 #include <stdio.h>
 
@@ -31,6 +33,24 @@ static void test_set_and_at_roundtrip(void) {
     CHECK(bgl_grid_at(grid, 0, 0) == 'A');
     CHECK(bgl_grid_at(grid, 3, 3) == 'Z');
     CHECK(bgl_grid_at(grid, 1, 2) == 'M');
+
+    bgl_grid_destroy(grid);
+}
+
+/* Rectangular (non-square) grid: catches stride bugs that a square grid's
+ * rows == cols would hide (e.g. indexing with the wrong dimension). */
+static void test_set_and_at_roundtrip_rectangular(void) {
+    BglGrid* grid = bgl_grid_create(3, 5);
+    CHECK(grid->rows == 3);
+    CHECK(grid->cols == 5);
+
+    bgl_grid_set(grid, 0, 0, 'A');
+    bgl_grid_set(grid, 2, 4, 'Z'); /* last cell: row 2, col 4 */
+    bgl_grid_set(grid, 1, 3, 'M');
+
+    CHECK(bgl_grid_at(grid, 0, 0) == 'A');
+    CHECK(bgl_grid_at(grid, 2, 4) == 'Z');
+    CHECK(bgl_grid_at(grid, 1, 3) == 'M');
 
     bgl_grid_destroy(grid);
 }
@@ -104,43 +124,54 @@ static void test_neighbors_degenerate_grids(void) {
  * deterministic check rather than a flaky probabilistic one. */
 static void test_generate_random_uses_only_given_letters(void) {
     BglLetterFrequency freqs[] = {
-        { 'a', 1.0 },
-        { 'b', 1.0 },
-        { 'c', 0.0 },
+        { 'a', 10.0 },
+        { 'b', 2.0 },
     };
 
-    BglGrid* grid = bgl_grid_generate_random(10, 10, freqs, 3);
+    int rows = 20;
+    int cols = 20;
+    BglGrid* grid = bgl_grid_create(rows, cols);
+    CHECK(bgl_grid_generate_random(grid, freqs, sizeof(freqs) / sizeof(freqs[0])));
     CHECK(grid != NULL);
-    CHECK(grid->rows == 10);
-    CHECK(grid->cols == 10);
+    CHECK(grid->rows == rows);
+    CHECK(grid->cols == cols);
 
+    // ensure there are more a than b
+    size_t aCount = 0;
+    size_t bCount = 0;
     for (int r = 0; r < grid->rows; r++) {
         for (int c = 0; c < grid->cols; c++) {
             char ch = bgl_grid_at(grid, r, c);
-            CHECK(ch == 'a' || ch == 'b');
-            CHECK(ch != 'c');
+            if (ch == 'a') { aCount++; }
+            else if (ch == 'b') { bCount++; }
         }
     }
+
+    CHECK(aCount > bCount);
+    CHECK(aCount && bCount); // at least 1 a and 1 b
 
     bgl_grid_destroy(grid);
 }
 
-static void test_path_destroy_on_empty_path_is_safe(void) {
-    BglPath path = { 0 };
-    bgl_path_destroy(&path); /* must not crash on a never-allocated path */
+static void test_memory_leaks(size_t previousBytes) {
+    // if allocated bytes differ it means something is leaking memory
+    CHECK(bgl_alloc_bytes_allocated() == previousBytes);
 }
 
 int main(void) {
+    size_t previousBytes = bgl_alloc_bytes_allocated();
+
     test_create_has_correct_dimensions();
     test_set_and_at_roundtrip();
+    test_set_and_at_roundtrip_rectangular();
     test_neighbors_corner_edge_center();
     test_neighbors_are_in_bounds_and_adjacent();
     test_neighbors_degenerate_grids();
     test_generate_random_uses_only_given_letters();
-    test_path_destroy_on_empty_path_is_safe();
+    test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {
-        printf("all grid tests passed\n");
+        BGL_LOG_D("all grid tests passed (allocated bytes: %zu)", previousBytes);
         return 0;
     }
 

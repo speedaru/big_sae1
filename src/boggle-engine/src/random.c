@@ -3,14 +3,15 @@
 #include <math.h>
 #include <time.h>
 
-#include "boggle/alloc.h"
+#include <boggle/alloc.h>
+#include <boggle/log.h>
 
 struct BglRandomWD {
-    double* cumulative; /* cumulative[i] = sum of weights[0..i] */
+    double* cumulative; // cumulative[i] = sum of weights[0..i]
     size_t count;
 };
 
-/* PCG32 reference: https://www.pcg-random.org/download.html */
+// PCG32 reference: https://www.pcg-random.org/download.html
 
 #define BGL_PCG_MULTIPLIER 6364136223846793005ULL
 
@@ -38,9 +39,9 @@ uint32_t bgl_random_next_u32(BglRandom* rng) {
 }
 
 double bgl_random_next_double(BglRandom* rng) {
-    /* 53 significant bits for double mantissa */
+    // 53 significant bits for double mantissa
     uint64_t hi = bgl_random_next_u32(rng);
-    uint64_t lo = bgl_random_next_u32(rng) >> 11; /* 21 bits */
+    uint64_t lo = bgl_random_next_u32(rng) >> 11; // 21 bits
     uint64_t bits53 = (hi << 21) | lo;
     return (double)bits53 / (double)(1ULL << 53);
 }
@@ -48,14 +49,14 @@ double bgl_random_next_double(BglRandom* rng) {
 int bgl_random_range(BglRandom* rng, int min, int max) {
     uint32_t range = (uint32_t)(max - min) + 1u;
     if (range == 0u) {
-        /* min max is full int32 range */
+        // min max is full int32 range
         return (int)bgl_random_next_u32(rng);
     }
 
     return min + (int)(bgl_random_next_u32(rng) % range);
 }
 
-/* weighted distribution */
+// weighted distribution
 
 BglRandomWD* bgl_random_wd_create(const double* weights, size_t count) {
     if (weights == NULL || count == 0) {
@@ -86,33 +87,36 @@ BglRandomWD* bgl_random_wd_create(const double* weights, size_t count) {
 
     wd->cumulative = cumulative;
     wd->count = count;
+
+    BGL_LOG_T("created random weighted distribution with %zu weights", count);
     return wd;
 }
 
 void bgl_random_wd_destroy(BglRandomWD* wd) {
-    if (wd == NULL) {
+    if (!wd) {
         return;
     }
     BGL_FREE(wd->cumulative);
     BGL_FREE(wd);
+    BGL_LOG_T("destroyed random weighted distribution");
 }
 
 size_t bgl_random_wd_next(const BglRandomWD* wd, BglRandom* rng) {
     double total = wd->cumulative[wd->count - 1];
     double target = bgl_random_next_double(rng) * total;
 
-    /* Binary search for the first cumulative weight strictly greater than
-     * target (upper_bound). */
-    size_t lo = 0;
-    size_t hi = wd->count - 1;
-    while (lo < hi) {
-        size_t mid = lo + (hi - lo) / 2;
+    // binary search for the first cumulative weight strictly greater than target
+    size_t min = 0;
+    size_t max = wd->count - 1; // inclusive index
+    while (min < max) {
+        size_t mid = min + (max - min) / 2;
         if (wd->cumulative[mid] > target) {
-            hi = mid;
-        } else {
-            lo = mid + 1;
+            max = mid;
+        }
+        else {
+            min = mid + 1;
         }
     }
 
-    return lo;
+    return min;
 }
