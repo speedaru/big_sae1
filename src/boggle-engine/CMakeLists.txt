@@ -132,9 +132,18 @@ target_compile_definitions(test_dictionary PRIVATE
 )
 add_test(NAME dictionary COMMAND test_dictionary)
 
+add_executable(test_validator
+    tests/test_validator.c
+)
+target_link_libraries(test_validator PRIVATE boggle)
+target_compile_definitions(test_validator PRIVATE
+    BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+)
+add_test(NAME validator COMMAND test_validator)
+
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary)
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
@@ -143,6 +152,6 @@ foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary)
     endif()
 endforeach()
 
-# NOTE: test_trie, test_grid, and test_dictionary are wired up; the
-# validator/solver/score tests/*.c files are still empty placeholders.
+# NOTE: test_trie, test_grid, test_dictionary, and test_validator are
+# wired up; the solver/score tests/*.c files are still empty placeholders.
 # Add a test executable per file the same way once they have content.

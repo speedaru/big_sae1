@@ -124,7 +124,7 @@ static void test_invalid_char_is_rejected(void) {
     bgl_trie_destroy(&trie);
 }
 
-/* Only meaningful in a Debug build, where the `boggle` target defines
+/* Only meaningful in a Debug build, where the boggle target defines
  * BGL_HOOK_ALLOC so BGL_MALLOC/BGL_FREE inside trie2.c route through the
  * tracked allocator. In Release this trivially passes (0 == 0). */
 static void test_destroy_frees_everything(void) {

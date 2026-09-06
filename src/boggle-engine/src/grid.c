@@ -108,15 +108,15 @@ void bgl_grid_set(BglGrid* grid, int row, int col, char letter) {
     grid->cells[row * grid->cols + col] = letter;
 }
 
-int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[8]) {
-    BglPos neighborOffsets[8] = {
+int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[BGL_GRID_NEIGHBOR_COUNT]) {
+    BglPos neighborOffsets[BGL_GRID_NEIGHBOR_COUNT] = {
         { -1, -1 }, { 0, -1 }, { 1, -1 },
         { -1, 0 }, { 1, 0 },
         { -1, 1 }, { 0, 1 }, { 1, 1 },
     };
 
     int written = 0;
-    for (size_t neighborIdx = 0; neighborIdx < sizeof(neighborOffsets) / sizeof(neighborOffsets[0]); neighborIdx++) {
+    for (size_t neighborIdx = 0; neighborIdx < BGL_GRID_NEIGHBOR_COUNT; neighborIdx++) {
         BglPos neighbor = neighborOffsets[neighborIdx];
         neighbor.row += pos.row;
         neighbor.col += pos.col;

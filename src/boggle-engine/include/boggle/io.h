@@ -7,7 +7,7 @@
 #include <boggle/export.h>
 
 /**
- * @brief reads file at `path` into a newly allocated non null-terminated buffer
+ * @brief reads file at path into a newly allocated non null-terminated buffer
  *
  * @param out_data receives a buffer allocated with BGL_MALLOC, BGL_FREE to free
  * @param out_size if not NULL, receives the number of bytes read
