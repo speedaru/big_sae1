@@ -151,9 +151,18 @@ target_compile_definitions(test_solver PRIVATE
 )
 add_test(NAME solver COMMAND test_solver)
 
+add_executable(test_score
+    tests/test_score.c
+)
+target_link_libraries(test_score PRIVATE boggle)
+target_compile_definitions(test_score PRIVATE
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
+add_test(NAME score COMMAND test_score)
+
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver)
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
