@@ -1,14 +1,22 @@
 # boggle_cli — design notes
 
 Command-line front end for the engine (`src/cli/main.c`). This is the last
-piece of L1 (see `docs/C_module_todo.md`) and, per the architecture notes in
-`docs/project_spec.md` ("L1 → L3"), it's also the integration point with the
-PHP web server: L3 launches this executable as a subprocess and reads its
-output, so the argument/output contract here matters beyond local testing.
+piece of L1 (see `docs/C_module_todo.md`).
 
-Nothing below is mandated by the subject (`docs/project_spec.md:166` lists
-"exact scoring policies" as an open question, and the CLI interface isn't
-specified at all) — this is a proposed shape to implement, not a spec to
+**Purpose: local testing and playing only.** The PHP web server (L3) does
+*not* invoke this CLI — it talks to the engine directly by loading the
+compiled `boggle` DLL and calling its exported `BGL_API` functions through
+FFI (PHP-FFI or a thin extension), not by launching a subprocess and parsing
+text output. So the CLI's argument/output format has no integration contract
+to satisfy: its only job is to let you exercise grid generation, validation,
+solving, and scoring from a terminal — to sanity-check the engine and
+actually play a round of Boggle solo — while developing/debugging L1 in
+isolation from L3. Keep that in mind when deciding how much polish an option
+deserves: convenience for a human typing commands matters here, wire-format
+stability doesn't.
+
+Nothing below is mandated by the subject (`docs/project_spec.md` doesn't
+specify a CLI at all) — this is a proposed shape to implement, not a spec to
 reverse-engineer.
 
 ## Shape: one binary, subcommands
@@ -24,33 +32,38 @@ boggle_cli play      --rows R --cols C --freq FREQ_FILE --dict DICT_FILE [--poli
 ```
 
 - `generate` — wraps `bgl_grid_create` + `bgl_grid_generate_random`
-  (`grid.h`). Prints the grid. Useful standalone for L3 to fetch a fresh
-  board to show players before anyone has typed a word.
+  (`grid.h`). Prints the grid. Quick way to eyeball that weighted random
+  generation looks sane without firing up a debugger.
 - `validate` — wraps `bgl_validate_word` (`validator.h`). One word in, a
-  yes/no (+ path) out. This is what L3 calls every time a player submits a
-  word during a live round.
+  yes/no (+ path) out. Handy for manually poking at edge cases (reuse
+  prevention, adjacency) against a fixed grid file.
 - `solve` — wraps `bgl_solve` (`solver.h`) + optionally `bgl_score_word_list`
-  (`score.h`) if `--policy` is given. Used for computing the maximum
-  possible score / revealing all valid words at end-of-round.
-- `play` — convenience command that does generate → solve → score in one
-  call, for local testing/demoing without needing a grid file yet.
+  (`score.h`) if `--policy` is given. Dumps every word the solver finds on a
+  grid, so you can eyeball it against what you'd expect by hand.
+- `play` — the actual "play a round of Boggle in the console" command:
+  generate → let you type words interactively → validate each as you go →
+  reveal the solver's full list and your score at the end. This is the one
+  that makes the CLI useful as more than a debugging harness — it's a real,
+  if bare-bones, single-player game loop.
 
-Only implement `generate`, `validate`, `solve` to start — `play` is optional
-sugar, add it last if there's time.
+Implement `generate`, `validate`, `solve` first (they're thin wrappers and
+double as ad-hoc tests of the engine); `play` last since it's the only one
+with actual interactive-loop logic to write.
 
 ## Arguments
 
 - `--rows`, `--cols`: ints, passed straight to `bgl_grid_create(rows, cols)`.
 - `--freq FILE`: path to a letter-frequency file, parsed into
   `BglLetterFrequency[]` for `bgl_grid_generate_random`. Format: one
-  `LETTER WEIGHT` pair per line (e.g. `a 8.2`), reusing the tokenizer
-  already in `src/tokenizer.c` rather than writing a new parser.
+  `LETTER WEIGHT` pair per line (e.g. `a 8.2`). This is CLI-local parsing
+  code (there's no existing frequency-file loader in the engine); splitting
+  each line into letter/weight can reuse `src/tokenizer.c` the same way
+  `dictionary.c` already does for its own file format.
 - `--grid FILE`: path to a text file holding a grid to load, one row per
   line, one character per column (e.g. the 4x4 example in
   `project_spec.md`: `EUES` / `OINI` / `IJEL` / `MIAE`). Parse into a
-  `BglGrid` via `bgl_grid_create` + `bgl_grid_set` per cell — there's no
-  existing grid-file loader, this would be new CLI-local code, not an
-  engine API addition.
+  `BglGrid` via `bgl_grid_create` + `bgl_grid_set` per cell — also new
+  CLI-local code, not an engine API addition.
 - `--dict FILE`: passed straight to `bgl_dict_load` (`dictionary.h`).
 - `--word WORD`: the word to check, for `validate`.
 - `--policy standard|weighted`: selects `bgl_score_policy(BGL_SCORE_STANDARD)`
@@ -62,32 +75,38 @@ sugar, add it last if there's time.
   level. Passing a seed through the CLI would need a new engine entry point
   (e.g. `bgl_grid_generate_random_seeded(...)`) or exposing the `BglRandom`
   construction to callers — an engine change, not just a CLI one. Not worth
-  it unless reproducible grids in tests/demos actually turn out to matter.
+  it unless reproducible grids in manual tests actually turn out to matter.
+
+Argument parsing itself: `BglTokenizer` splits *one buffer* by a delimiter,
+which isn't the right tool here — `argv` arrives from the OS already split
+into separate strings, so there's no buffer to tokenize at that level. This
+needs a small amount of new, CLI-local code: scan `argv` for known flag
+names (`--rows`, `--dict`, ...), consume the following `argv` entry as each
+flag's value, convert types where needed (`atoi` for `--rows`/`--cols`), and
+report a usage message for anything missing/unrecognized. The tokenizer can
+still be reused *inside* that code for any option whose own value needs
+splitting (e.g. parsing each line of a `--freq` file into letter/weight), the
+same way `dictionary.c` uses it today — just not for `argv` itself.
 
 ## Output format
 
-Needs to be something L3 (PHP) can parse without ambiguity. Two options:
+Purely for a human reading a terminal — since PHP never parses this CLI's
+output (it talks to the DLL directly, see above), there's no external
+consumer to design a stable wire format for. Plain, line-oriented text is
+enough, e.g. for `solve`:
 
-1. **Plain, line-oriented text** — simplest to implement in C with no
-   dependencies, easy to parse from PHP with `explode("\n", ...)`. E.g. for
-   `solve`:
-   ```
-   WORD SCORE
-   joie 2
-   miel 3
-   ...
-   TOTAL 17
-   ```
-2. **JSON** — nicer to consume from PHP (`json_decode`), but needs either a
-   small hand-rolled JSON writer or a C JSON library dependency.
+```
+WORD SCORE
+joie 2
+miel 3
+...
+TOTAL 17
+```
 
-Recommendation: start with (1) for L1's own testing needs; only move to (2)
-once L3 exists and you know what's actually convenient on that side —
-building a JSON writer now for a consumer that doesn't exist yet is
-premature.
-
-Whatever format is picked, keep it consistent across all subcommands and
-document it here once decided.
+If it ever turns out to be useful to script against the CLI's output
+locally (e.g. a shell script driving `solve` for a quick regression check),
+this can stay simple text — no need to reach for JSON or any other
+structured format for a human-facing debug tool.
 
 ## Exit codes
 
