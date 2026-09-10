@@ -9,6 +9,8 @@
 #define WORD_LIST_INITIAL_CAPACITY 16
 #define WORD_LIST_GROWTH_FACTOR 2.f
 
+// TODO: replace word_list to use BglVector
+
 // grid/wordList never change so they're bundled here
 typedef struct {
     const BglGrid* grid;

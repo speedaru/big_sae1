@@ -11,23 +11,25 @@ int main(int argc, const char** argv) {
     BGL_LOG_D("cli mode: %d", args->mode);
     BGL_LOG_D("arg count: %d", args->argCount);
 
+    int res = 0;
     switch (args->mode) {
         case CLI_MODE_GENERATE:
-            cli_cmd_generate(args);
+            res = cli_cmd_generate(args);
             break;
         case CLI_MODE_VALIDATE:
-            cli_cmd_validate(args);
+            res = cli_cmd_validate(args);
             break;
         case CLI_MODE_SOLVE:
-            cli_cmd_solve(args);
+            res = cli_cmd_solve(args);
             break;
         case CLI_MODE_PLAY:
-            cli_cmd_play(args);
+            res = cli_cmd_play(args);
             break;
         case CLI_MODE_UNKNOWN:
             break;
     }
 
-    free(args);
+    BGL_FREE(args);
+    return res;
 }
 

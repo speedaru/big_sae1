@@ -37,6 +37,7 @@ static bool parse_arg(const char* str, CliArgType* out);
  */
 static bool parse_value(CliArgType type, const char* str, CliArg* out);
 
+
 bool cli_parse_args(int argc, const char** argv, CliArgs** out) {
     // print help
     if (argc < MIN_ARG_COUNT || !out) {
@@ -78,18 +79,32 @@ bool cli_parse_args(int argc, const char** argv, CliArgs** out) {
     cliArgs->mode = cliMode;
     cliArgs->argCount = argCount;
     if (!parse_args(firstArg, endArgs, cliArgs->args, NULL)) {
-        return false;
+        goto cleanup;
     }
 
     // ensure cli mode has all the required arguments
     if (!has_required_args(cliMode, cliArgs)) {
         print_help("insufficient arguments, %s requires more arguments", argv[1]);
-        return false;
+        goto cleanup;
     }
 
     *out = cliArgs;
-
     return true;
+
+cleanup:
+    BGL_FREE(cliArgs);
+    return false;
+}
+
+const CliArg* cli_get_arg(const CliArgs* args, CliArgType type) {
+    for (const CliArg* it = args->args; it < args->args + args->argCount; it++) {
+        if (it->type == type) {
+            return it;
+        }
+    }
+
+    // not found
+    return NULL;
 }
 
 static void print_help(const char* fmt, ...) {
@@ -153,7 +168,6 @@ static bool parse_args(const char** start, const char** end, CliArg* outArgs, in
 
                 state = PARSING_VAL;
                 argCount++;
-                BGL_LOG_D("parsed arg: %s", str);
                 break;
             case PARSING_VAL:
                 // output param not set or unknown argument
@@ -176,7 +190,6 @@ static bool parse_args(const char** start, const char** end, CliArg* outArgs, in
                 }
 
                 state = PARSING_ARG;
-                BGL_LOG_D("parsed value: %s", str);
                 break;
         }
     }
