@@ -38,6 +38,7 @@ set(BOGGLE_LIB_SOURCES
     src/random.c
     src/file_parser.c
     src/vector.c
+    src/grid_parser.c
 )
 
 if(WIN32)
@@ -60,6 +61,7 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/tokenizer.h
     include/boggle/random.h
     include/boggle/vector.h
+    include/boggle/grid_parser.h
     src/trie.h
 )
 
@@ -192,9 +194,19 @@ target_compile_definitions(test_args PRIVATE
 )
 add_test(NAME args COMMAND test_args)
 
+add_executable(test_grid_parser
+    tests/test_grid_parser.c
+)
+target_link_libraries(test_grid_parser PRIVATE boggle)
+target_compile_definitions(test_grid_parser PRIVATE
+    BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
+add_test(NAME grid_parser COMMAND test_grid_parser)
+
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_vector test_args)
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_vector test_args test_grid_parser)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")

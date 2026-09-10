@@ -155,6 +155,14 @@ static bool parse_args(const char** start, const char** end, CliArg* outArgs, in
     for (const char** it = start; it < end; it++) {
         const char* str = *it;
 
+        // if string starts with -- its an argument otherwise its a value
+        if (!strncmp(str, "--", 2)) {
+            state = PARSING_ARG;
+        }
+        else {
+            state = PARSING_VAL;
+        }
+
         switch (state) {
             case PARSING_ARG:
                 if (!parse_arg(str, &currentArgType)) {
@@ -166,13 +174,11 @@ static bool parse_args(const char** start, const char** end, CliArg* outArgs, in
                     BGL_LOG_W("unknown argument: %s", str);
                 }
 
-                state = PARSING_VAL;
                 argCount++;
                 break;
             case PARSING_VAL:
                 // output param not set or unknown argument
                 if (!outArgs || currentArgType == CLI_ARG_UNKNOWN) {
-                    state = PARSING_ARG;
                     continue;
                 }
 
@@ -189,7 +195,6 @@ static bool parse_args(const char** start, const char** end, CliArg* outArgs, in
                     return false;
                 }
 
-                state = PARSING_ARG;
                 break;
         }
     }

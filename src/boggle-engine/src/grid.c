@@ -1,4 +1,5 @@
 #include <boggle/grid.h>
+#include <ctype.h>
 #include <memory.h>
 
 #include <boggle/log.h>
@@ -106,7 +107,7 @@ void bgl_grid_set(BglGrid* grid, int row, int col, char letter) {
         return;
     }
 
-    grid->cells[row * grid->cols + col] = letter;
+    grid->cells[row * grid->cols + col] = tolower(letter);
 }
 
 int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[BGL_GRID_NEIGHBOR_COUNT]) {
