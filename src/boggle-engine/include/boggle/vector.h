@@ -24,8 +24,13 @@ BGL_API void bgl_vec_destroy(BglVector* vec);
 // accesors
 
 BGL_API bool bgl_vec_valid(const BglVector* vec);
-BGL_API void bgl_vec_front(const BglVector* vec, void* out);
-BGL_API void bgl_vec_back(const BglVector* vec, void* out);
+
+BGL_API void* bgl_vec_front(const BglVector* vec);
+BGL_API void* bgl_vec_back(const BglVector* vec);
+BGL_API void* bgl_vec_at(const BglVector* vec, size_t idx);
+
+BGL_API void* bgl_vec_begin(const BglVector* vec);
+BGL_API void* bgl_vec_end(const BglVector* vec);
 
 // data manipulation
 

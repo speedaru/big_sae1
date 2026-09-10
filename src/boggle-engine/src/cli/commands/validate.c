@@ -12,6 +12,7 @@ int cli_cmd_validate(const CliArgs* args) {
     CliDictData dictData = cli_get_arg(args, CLI_ARG_DICT)->dict;
     CliWordData wordData = cli_get_arg(args, CLI_ARG_WORD)->word;
 
+    // load grid
     BglGrid* grid = bgl_grid_parser_parse(gridData.path);
     if (!grid) {
         BGL_LOG_E("failed to parse grid: %s", gridData.path);
@@ -20,6 +21,7 @@ int cli_cmd_validate(const CliArgs* args) {
 
     bgl_grid_print(grid);
 
+    // load dict
     BglDictionary* dict = bgl_dict_load(dictData.path);
     if (!dict) {
         BGL_LOG_E("failed to parse dict: %s", dictData.path);

@@ -66,9 +66,8 @@ static void test_front_and_back(void) {
     bgl_vec_push_back(&vec, &b);
     bgl_vec_push_back(&vec, &c);
 
-    int front, back;
-    bgl_vec_front(&vec, &front);
-    bgl_vec_back(&vec, &back);
+    int front = *(int*)bgl_vec_front(&vec);
+    int back = *(int*)bgl_vec_back(&vec);
 
     CHECK(front == a);
     CHECK(back == c); /* last pushed item, not one past it */
@@ -87,8 +86,7 @@ static void test_pop_back(void) {
     bgl_vec_pop_back(&vec);
     CHECK(vec.size == 2);
 
-    int back;
-    bgl_vec_back(&vec, &back);
+    int back = *(int*)bgl_vec_back(&vec);
     CHECK(back == b); /* c was popped, b is now last */
 
     bgl_vec_destroy(&vec);

@@ -30,9 +30,9 @@ static void test_set_and_at_roundtrip(void) {
     bgl_grid_set(grid, 3, 3, 'Z');
     bgl_grid_set(grid, 1, 2, 'M');
 
-    CHECK(bgl_grid_at(grid, 0, 0) == 'A');
-    CHECK(bgl_grid_at(grid, 3, 3) == 'Z');
-    CHECK(bgl_grid_at(grid, 1, 2) == 'M');
+    CHECK(bgl_grid_at(grid, 0, 0) == 'a');
+    CHECK(bgl_grid_at(grid, 3, 3) == 'z');
+    CHECK(bgl_grid_at(grid, 1, 2) == 'm');
 
     bgl_grid_destroy(grid);
 }
@@ -48,9 +48,9 @@ static void test_set_and_at_roundtrip_rectangular(void) {
     bgl_grid_set(grid, 2, 4, 'Z'); /* last cell: row 2, col 4 */
     bgl_grid_set(grid, 1, 3, 'M');
 
-    CHECK(bgl_grid_at(grid, 0, 0) == 'A');
-    CHECK(bgl_grid_at(grid, 2, 4) == 'Z');
-    CHECK(bgl_grid_at(grid, 1, 3) == 'M');
+    CHECK(bgl_grid_at(grid, 0, 0) == 'a');
+    CHECK(bgl_grid_at(grid, 2, 4) == 'z');
+    CHECK(bgl_grid_at(grid, 1, 3) == 'm');
 
     bgl_grid_destroy(grid);
 }

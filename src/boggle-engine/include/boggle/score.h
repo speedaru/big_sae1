@@ -24,6 +24,6 @@ BGL_API const BglScorePolicy* bgl_score_policy(BglScorePolicyKind kind);
 
 BGL_API int bgl_score_word(const BglScorePolicy* policy, const BglFoundWord* word);
 
-BGL_API int bgl_score_word_list(const BglScorePolicy* policy, const BglWordList* words);
+BGL_API int bgl_score_words(const BglScorePolicy* policy, const BglVector* words);
 
 #endif /* BGL_SCORE_H */

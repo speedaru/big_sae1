@@ -21,76 +21,16 @@ static int g_failures = 0;
  * works regardless of the working directory the test is launched from. */
 #define FIXTURE(name) BGL_TEST_FIXTURES_DIR "/" name
 
-static bool word_list_contains(const BglWordList* list, const char* word) {
-    for (size_t i = 0; i < list->size; i++) {
-        if (strncmp(list->items[i].word, word, BGL_PATH_MAX_LENGTH) == 0) {
+/* BglVector mechanics (create/push_back/grow) are covered generically by
+ * test_vector.c -- this file only tests bgl_solve's own behavior. */
+static bool found_words_contains(const BglVector* words, const char* word) {
+    for (size_t i = 0; i < words->size; i++) {
+        const BglFoundWord* fw = (const BglFoundWord*)bgl_vec_at(words, i);
+        if (strncmp(fw->word, word, BGL_PATH_MAX_LENGTH) == 0) {
             return true;
         }
     }
     return false;
-}
-
-/* --- BglWordList mechanics (bgl_word_list_create/push_back/destroy) ---- */
-
-static void test_word_list_create_has_zero_size(void) {
-    BglWordList* list = bgl_word_list_create(4);
-    CHECK(list != NULL);
-    CHECK(list->size == 0);
-    CHECK(list->capacity == 4);
-
-    bgl_word_list_destroy(list);
-    BGL_FREE(list);
-}
-
-static void test_word_list_push_back_appends_in_order(void) {
-    BglWordList* list = bgl_word_list_create(4);
-    CHECK(list != NULL);
-
-    BglFoundWord a = { .word = "alpha", .weight = 1.0, .path = { 0 } };
-    BglFoundWord b = { .word = "beta", .weight = 2.0, .path = { 0 } };
-
-    bgl_word_list_push_back(list, &a);
-    bgl_word_list_push_back(list, &b);
-
-    CHECK(list->size == 2);
-    CHECK(strcmp(list->items[0].word, "alpha") == 0);
-    CHECK(list->items[0].weight == 1.0);
-    CHECK(strcmp(list->items[1].word, "beta") == 0);
-    CHECK(list->items[1].weight == 2.0);
-
-    bgl_word_list_destroy(list);
-    BGL_FREE(list);
-}
-
-/* Pushing past initial capacity must grow the backing array without
- * losing or corrupting previously pushed items. */
-static void test_word_list_push_back_grows_past_capacity(void) {
-    BglWordList* list = bgl_word_list_create(2);
-    CHECK(list != NULL);
-
-    const char* words[] = { "a", "b", "c", "d", "e" };
-    size_t wordCount = sizeof(words) / sizeof(words[0]);
-    const size_t wordLen = 1;
-
-    for (size_t i = 0; i < wordCount; i++) {
-        BglFoundWord found;
-        memset(&found, 0, sizeof(BglFoundWord));
-
-        memcpy(found.word, words[i], wordLen);
-        found.weight = (double)i;
-        found.path.length = wordLen;
-        bgl_word_list_push_back(list, &found);
-    }
-
-    CHECK(list->size == wordCount);
-    CHECK(list->capacity >= wordCount);
-    for (size_t i = 0; i < wordCount; i++) {
-        CHECK(strncmp(list->items[i].word, words[i], wordLen) == 0);
-        CHECK(list->items[i].weight == (double)i);
-    }
-
-    bgl_word_list_destroy(list);
-    BGL_FREE(list);
 }
 
 /* --- bgl_solve ----------------------------------------------------------
@@ -131,19 +71,18 @@ static void test_solve_finds_every_spec_example_word(void) {
     BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
     CHECK(dict != NULL);
 
-    BglWordList* found = bgl_solve(grid, dict);
-    CHECK(found != NULL);
+    BglVector found = bgl_solve(grid, dict);
+    CHECK(bgl_vec_valid(&found));
 
     const char* expected[] = {
         "joie", "joies", "joue", "mie", "miel", "jai", "lien", "liens", "lie"
     };
 
     for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); i++) {
-        CHECK(word_list_contains(found, expected[i]));
+        CHECK(found_words_contains(&found, expected[i]));
     }
 
-    bgl_word_list_destroy(found);
-    BGL_FREE(found);
+    bgl_vec_destroy(&found);
     bgl_dict_destroy(dict);
     bgl_grid_destroy(grid);
 }
@@ -156,17 +95,16 @@ static void test_solve_excludes_unreachable_and_invalid_words(void) {
     BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
     CHECK(dict != NULL);
 
-    BglWordList* found = bgl_solve(grid, dict);
-    CHECK(found != NULL);
+    BglVector found = bgl_solve(grid, dict);
+    CHECK(bgl_vec_valid(&found));
 
-    CHECK(!word_list_contains(found, "siens"));
-    CHECK(!word_list_contains(found, "cot"));
-    CHECK(!word_list_contains(found, "car"));
-    CHECK(!word_list_contains(found, "cac"));
-    CHECK(!word_list_contains(found, "cat"));
+    CHECK(!found_words_contains(&found, "siens"));
+    CHECK(!found_words_contains(&found, "cot"));
+    CHECK(!found_words_contains(&found, "car"));
+    CHECK(!found_words_contains(&found, "cac"));
+    CHECK(!found_words_contains(&found, "cat"));
 
-    bgl_word_list_destroy(found);
-    BGL_FREE(found);
+    bgl_vec_destroy(&found);
     bgl_dict_destroy(dict);
     bgl_grid_destroy(grid);
 }
@@ -183,12 +121,11 @@ static void test_solve_on_grid_with_no_matches_returns_empty_list(void) {
     BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
     CHECK(dict != NULL);
 
-    BglWordList* found = bgl_solve(grid, dict);
-    CHECK(found != NULL);
-    CHECK(found->size == 0);
+    BglVector found = bgl_solve(grid, dict);
+    CHECK(bgl_vec_valid(&found));
+    CHECK(found.size == 0);
 
-    bgl_word_list_destroy(found);
-    BGL_FREE(found);
+    bgl_vec_destroy(&found);
     bgl_dict_destroy(dict);
     bgl_grid_destroy(grid);
 }
@@ -205,8 +142,6 @@ int main(void) {
 
     size_t previousBytes = bgl_alloc_bytes_allocated();
 
-    test_word_list_create_has_zero_size();
-    test_word_list_push_back_appends_in_order();
     test_solve_finds_every_spec_example_word();
     test_solve_excludes_unreachable_and_invalid_words();
     test_solve_on_grid_with_no_matches_returns_empty_list();
@@ -217,12 +152,6 @@ int main(void) {
     } else {
         fprintf(stderr, "%d solver test(s) failed\n", g_failures);
     }
-
-    /* run last: currently crashes the process (heap corruption) once the
-     * list grows past its initial capacity -- see word_list_grow in
-     * src/solver.c, which reallocates to a raw item COUNT instead of
-     * count * sizeof(BglFoundWord) bytes. */
-    test_word_list_push_back_grows_past_capacity();
 
     return g_failures == 0 ? 0 : 1;
 }

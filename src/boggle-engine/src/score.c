@@ -36,10 +36,10 @@ int bgl_score_word(const BglScorePolicy* policy, const BglFoundWord* word) {
     return policy->compute(word);
 }
 
-int bgl_score_word_list(const BglScorePolicy* policy, const BglWordList* words) {
+int bgl_score_words(const BglScorePolicy* policy, const BglVector* words) {
     int score = 0;
 
-    for (const BglFoundWord* it = words->items; it < words->items + words->size; it++) {
+    for (const BglFoundWord* it = bgl_vec_begin(words); it < (const BglFoundWord*)bgl_vec_end(words); it++) {
         score += policy->compute(it);
     }
 

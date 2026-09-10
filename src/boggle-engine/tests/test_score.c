@@ -1,4 +1,5 @@
 #include <boggle/score.h>
+#include <boggle/vector.h>
 #include <boggle/alloc.h>
 
 #include <stdio.h>
@@ -88,37 +89,35 @@ static void test_weighted_score_below_min_length_is_zero_regardless_of_weight(vo
     CHECK(bgl_score_word(policy, &word) == 0);
 }
 
-/* --- bgl_score_word_list -------------------------------------------------- */
+/* --- bgl_score_words ------------------------------------------------------ */
 
-static void test_score_word_list_sums_every_word(void) {
+static void test_score_words_sums_every_word(void) {
     const BglScorePolicy* policy = bgl_score_policy(BGL_SCORE_STANDARD);
 
-    BglWordList* list = bgl_word_list_create(4);
-    CHECK(list != NULL);
+    BglVector words = bgl_vec_create(sizeof(BglFoundWord), 4);
+    CHECK(bgl_vec_valid(&words));
 
     BglFoundWord a = make_found_word(3, 1.0); /* 1 */
     BglFoundWord b = make_found_word(6, 1.0); /* 3 */
     BglFoundWord c = make_found_word(8, 1.0); /* 11 */
-    bgl_word_list_push_back(list, &a);
-    bgl_word_list_push_back(list, &b);
-    bgl_word_list_push_back(list, &c);
+    bgl_vec_push_back(&words, &a);
+    bgl_vec_push_back(&words, &b);
+    bgl_vec_push_back(&words, &c);
 
-    CHECK(bgl_score_word_list(policy, list) == 1 + 3 + 11);
+    CHECK(bgl_score_words(policy, &words) == 1 + 3 + 11);
 
-    bgl_word_list_destroy(list);
-    BGL_FREE(list);
+    bgl_vec_destroy(&words);
 }
 
-static void test_score_word_list_empty_list_is_zero(void) {
+static void test_score_words_empty_list_is_zero(void) {
     const BglScorePolicy* policy = bgl_score_policy(BGL_SCORE_STANDARD);
 
-    BglWordList* list = bgl_word_list_create(4);
-    CHECK(list != NULL);
+    BglVector words = bgl_vec_create(sizeof(BglFoundWord), 4);
+    CHECK(bgl_vec_valid(&words));
 
-    CHECK(bgl_score_word_list(policy, list) == 0);
+    CHECK(bgl_score_words(policy, &words) == 0);
 
-    bgl_word_list_destroy(list);
-    BGL_FREE(list);
+    bgl_vec_destroy(&words);
 }
 
 static void test_memory_leaks(size_t previousBytes) {
@@ -135,8 +134,8 @@ int main(void) {
     test_standard_score_clamps_at_max_table_entry();
     test_weighted_score_scales_standard_score_by_weight();
     test_weighted_score_below_min_length_is_zero_regardless_of_weight();
-    test_score_word_list_sums_every_word();
-    test_score_word_list_empty_list_is_zero();
+    test_score_words_sums_every_word();
+    test_score_words_empty_list_is_zero();
     test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {

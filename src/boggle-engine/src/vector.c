@@ -51,24 +51,44 @@ bool bgl_vec_valid(const BglVector* vec) {
     return vec && vec->items && vec->capacity;
 }
 
-void bgl_vec_front(const BglVector* vec, void* out) {
+void* bgl_vec_front(const BglVector* vec) {
     ASSERT_VEC_VALID(vec);
     if (vec->size == 0) {
         BGL_LOG_W("trying to read vector back but size is 0");
-        return;
+        return NULL;
     }
 
-    memcpy(out, vec->items, vec->itemSize);
+    return vec->items;
 }
 
-void bgl_vec_back(const BglVector* vec, void* out) {
+void* bgl_vec_back(const BglVector* vec) {
     ASSERT_VEC_VALID(vec);
     if (vec->size == 0) {
         BGL_LOG_W("trying to read vector back but size is 0");
-        return;
+        return NULL;
     }
 
-    memcpy(out, (char*)vec->items + (vec->size - 1) * vec->itemSize, vec->itemSize);
+    return (char*)vec->items + (vec->size - 1) * vec->itemSize;
+}
+
+void* bgl_vec_at(const BglVector* vec, size_t idx) {
+    ASSERT_VEC_VALID(vec);
+    if (idx >= vec->size) {
+        BGL_LOG_E("trying to access vector out of bounds");
+        return NULL;
+    }
+
+    return (char*)vec->items + idx * vec->itemSize;
+}
+
+void* bgl_vec_begin(const BglVector* vec) {
+    ASSERT_VEC_VALID(vec);
+    return vec->items;
+}
+
+void* bgl_vec_end(const BglVector* vec) {
+    ASSERT_VEC_VALID(vec);
+    return (char*)vec->items + vec->size * vec->itemSize;
 }
 
 void bgl_vec_push_back(BglVector* vec, void* item) {

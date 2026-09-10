@@ -7,24 +7,14 @@
 #include <boggle/validator.h>
 
 #define WORD_LIST_INITIAL_CAPACITY 16
-#define WORD_LIST_GROWTH_FACTOR 2.f
-
-// TODO: replace word_list to use BglVector
 
 // grid/wordList never change so they're bundled here
 typedef struct {
     const BglGrid* grid;
-    BglWordList* wordList;
+    BglVector* wordList;
 } BglSolveContext;
 
 static void found_word_add_letter(BglFoundWord* word, BglPos pos, char letter);
-
-static bool word_list_needs_grow(const BglWordList* wl);
-
-/**
- * @return new pointer to BglWordList::items, NULL if failed to realloc
- */
-static BglFoundWord* word_list_grow(BglWordList* wl);
 
 static bool path_contains_pos(const BglPath* path, BglPos pos);
 
@@ -41,11 +31,15 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
 static void solve_words(const BglSolveContext* ctx, BglPos pos, const BglTrieNode* node, const BglFoundWord* prefix);
 
 
-BglWordList* bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
-    BglWordList* wordList = bgl_word_list_create(WORD_LIST_INITIAL_CAPACITY);
+BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
+    BglVector wordList = bgl_vec_create(sizeof(BglFoundWord), WORD_LIST_INITIAL_CAPACITY);
+    if (!bgl_vec_valid(&wordList)) {
+        BGL_LOG_E("failed to create wordlist");
+        return wordList;
+    }
 
     const BglTrie* trie = bgl_dict_get_trie(dict);
-    BglSolveContext ctx = { .grid = grid, .wordList = wordList };
+    BglSolveContext ctx = { .grid = grid, .wordList = &wordList };
 
     // iterate over the grid, each cell as a potential starting letter
     for (int row = 0; row < grid->rows; row++) {
@@ -61,77 +55,12 @@ BglWordList* bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
     return wordList;
 }
 
-BglWordList* bgl_word_list_create(size_t capacity) {
-    BglWordList* wordList = (BglWordList*)BGL_MALLOC(sizeof(BglWordList));
-    if (!wordList) {
-        BGL_LOG_E("failed to allocate %zu bytes for word list", sizeof(BglWordList));
-        return NULL;
-    }
-
-    memset(wordList, 0, sizeof(BglWordList));
-
-    BglFoundWord* items = (BglFoundWord*)BGL_MALLOC(sizeof(BglFoundWord) * capacity);
-    if (!items) {
-        BGL_LOG_E("failed to allocate %zu bytes for word list", sizeof(BglFoundWord) * capacity);
-        BGL_FREE(wordList);
-        return NULL;
-    }
-
-    wordList->items = items;
-    wordList->size = 0;
-    wordList->capacity = capacity;
-
-    return wordList;
-}
-
-void bgl_word_list_destroy(BglWordList* list) {
-    BGL_FREE(list->items);
-    list->items = NULL;
-    list->capacity = 0;
-    list->size = 0;
-}
-
-BglFoundWord* bgl_word_list_push_back(BglWordList* wl, const BglFoundWord* word) {
-    if (word_list_needs_grow(wl)) {
-        // grow items
-        if (!word_list_grow(wl)) {
-            return NULL; // failed to grow
-        }
-    }
-
-    // insert last item and increase size
-    BglFoundWord* slot = wl->items + wl->size;
-    *slot = *word;
-    wl->size++;
-
-    return slot;
-}
 
 static void found_word_add_letter(BglFoundWord* word, BglPos pos, char letter) {
     size_t prevLen = word->path.length;
     word->word[prevLen] = letter;
     word->path.positions[prevLen] = pos;
     word->path.length++;
-}
-
-static bool word_list_needs_grow(const BglWordList* wl) {
-    return wl->size >= wl->capacity;
-}
-
-static BglFoundWord* word_list_grow(BglWordList* wl) {
-    size_t newCapacity = wl->capacity * WORD_LIST_GROWTH_FACTOR;
-
-    BglFoundWord* newItems = BGL_REALLOC(wl->items, sizeof(BglFoundWord) * newCapacity);
-    if (!newItems) {
-        BGL_LOG_E("failed to allocate %zu bytes for new items in word list", newCapacity);
-        return NULL;
-    }
-
-    // update members
-    wl->capacity = newCapacity;
-    wl->items = newItems;
-
-    return wl->items;
 }
 
 static bool path_contains_pos(const BglPath* path, BglPos pos) {
@@ -166,7 +95,8 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
     // check if current cell forms a word
     if (child->is_word) {
         // add current word to word list since it's a complete word
-        BglFoundWord* slot = bgl_word_list_push_back(ctx->wordList, outPrefix);
+        bgl_vec_push_back(ctx->wordList, outPrefix);
+        BglFoundWord* slot = bgl_vec_back(ctx->wordList);
         if (!slot) {
             BGL_LOG_E("failed to push back word in word list");
         } else {
