@@ -17,10 +17,10 @@
 #define BGL_LOG_SHOW_TIME 0
 #endif
 #ifndef BGL_LOG_SHOW_FILE
-#define BGL_LOG_SHOW_FILE 0
+#define BGL_LOG_SHOW_FILE 1
 #endif
 #ifndef BGL_LOG_SHOW_FUNC
-#define BGL_LOG_SHOW_FUNC 0
+#define BGL_LOG_SHOW_FUNC 1
 #endif
 #ifndef BGL_LOG_SPACES_PER_INDENT
 #define BGL_LOG_SPACES_PER_INDENT 2

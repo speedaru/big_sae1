@@ -36,6 +36,8 @@ set(BOGGLE_LIB_SOURCES
     src/alloc.c
     src/tokenizer.c
     src/random.c
+    src/file_parser.c
+    src/vector.c
 )
 
 if(WIN32)
@@ -57,6 +59,7 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/io.h
     include/boggle/tokenizer.h
     include/boggle/random.h
+    include/boggle/vector.h
     src/trie.h
 )
 
@@ -165,9 +168,33 @@ target_compile_definitions(test_score PRIVATE
 )
 add_test(NAME score COMMAND test_score)
 
+add_executable(test_vector
+    tests/test_vector.c
+)
+target_link_libraries(test_vector PRIVATE boggle)
+target_compile_definitions(test_vector PRIVATE
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
+add_test(NAME vector COMMAND test_vector)
+
+# --- test_args: CLI argument-parsing unit test ---------------------------
+# args.c isn't part of the boggle library -- it's only ever compiled into
+# boggle_cli -- so this test pulls it in directly, same as boggle_cli does.
+
+add_executable(test_args
+    tests/test_args.c
+    src/cli/args.c
+)
+target_link_libraries(test_args PRIVATE boggle)
+target_compile_definitions(test_args PRIVATE
+    BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
+add_test(NAME args COMMAND test_args)
+
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score)
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_vector test_args)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")

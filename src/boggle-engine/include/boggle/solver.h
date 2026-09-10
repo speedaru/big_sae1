@@ -10,7 +10,7 @@
 // one word found while solving a grid
 typedef struct {
     char word[BGL_PATH_MAX_LENGTH];
-    double weight;
+    double weight; // word's dictionary weight
     BglPath path;
 } BglFoundWord;
 

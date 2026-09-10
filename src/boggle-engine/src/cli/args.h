@@ -67,4 +67,9 @@ typedef struct {
 
 bool cli_parse_args(int argc, const char** argv, CliArgs** out);
 
+/**
+ * @brief retrieve a specific argument type if its present
+ */
+const CliArg* cli_get_arg(const CliArgs* args, CliArgType type);
+
 #endif /* BGL_CLI_ARGS_H */

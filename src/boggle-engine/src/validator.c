@@ -21,7 +21,7 @@ bool bgl_validate_word(const BglGrid* grid, const BglDictionary* dict, const cha
         return false;
     }
 
-    if (!bgl_dict_contains(dict, word)) {
+    if (!bgl_dict_contains_cstr(dict, word)) {
         // word doesn't exist in dictionary
         return false;
     }
