@@ -5,7 +5,7 @@
 #include <time.h>
 
 static FILE* s_log_file = NULL;
-static BglLogLevel s_allowed_levels = BGL_LOG_ALL;
+static BglLogLevel s_allowed_levels = BGL_LOG_ALL & ~BGL_LOG_TRACE;
 static int s_indent_level = 0;
 static bool s_paused = false;
 

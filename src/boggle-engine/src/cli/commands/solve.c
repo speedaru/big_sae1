@@ -1,8 +1,7 @@
 #include "../commands.h"
+#include "common.h"
 #include <stdio.h>
 
-#include <boggle/log.h>
-#include <boggle/grid_parser.h>
 #include <boggle/solver.h>
 #include <boggle/score.h>
 
@@ -12,26 +11,20 @@ int cli_cmd_solve(const CliArgs* args) {
     CliDictData dictData = cli_get_arg(args, CLI_ARG_DICT)->dict;
     CliPolicyData policyData = cli_get_arg(args, CLI_ARG_POLICY)->policy;
 
-    // load grid
-    BglGrid* grid = bgl_grid_parser_parse(gridData.path);
+    BglGrid* grid = cli_load_grid(gridData.path);
     if (!grid) {
-        BGL_LOG_E("failed to parse grid: %s", gridData.path);
         goto ret;
     }
 
     bgl_grid_print(grid);
 
-    // load dict
-    BglDictionary* dict = bgl_dict_load(dictData.path);
+    BglDictionary* dict = cli_load_dict(dictData.path);
     if (!dict) {
-        BGL_LOG_E("failed to parse dict: %s", dictData.path);
         goto cleanup1;
     }
 
-    // get policy
     const BglScorePolicy* policy = bgl_score_policy(policyData.policy);
 
-    // solve
     BglVector words = bgl_solve(grid, dict);
     if (!bgl_vec_valid(&words)) {
         goto cleanup2;
@@ -40,23 +33,11 @@ int cli_cmd_solve(const CliArgs* args) {
     printf("found words:\n");
     int totalScore = 0;
     for (const BglFoundWord* it = bgl_vec_begin(&words); it < (const BglFoundWord*)bgl_vec_end(&words); it++) {
-        const BglPath* path = &it->path;
         int score = bgl_score_word(policy, it);
         totalScore += score;
 
-        printf("%.*s (%d points): ", (int)path->length, it->word, score);
-
-        // print path
-        for (size_t i = 0; i < path->length; i++) {
-            const BglPos* pos = path->positions + i;
-            if (pos == path->positions) {
-                printf("(%d, %d) ", pos->row, pos->col);
-            }
-            else {
-                printf("-> (%d, %d) ", pos->row, pos->col);
-            }
-        }
-
+        printf("%.*s (%d points): ", (int)it->path.length, it->word, score);
+        cli_print_path(&it->path);
         printf("\n");
     }
     printf("total score: %d points\n", totalScore);

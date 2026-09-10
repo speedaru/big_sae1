@@ -1,0 +1,11 @@
+# name=boggle_dictionary.txt
+cat 2.5
+cot 1.0
+car 1.5
+dog 2.0
+dot 1.5
+art 3.0
+rat 2.5
+tar 2.0
+net 1.0
+ten 1.5

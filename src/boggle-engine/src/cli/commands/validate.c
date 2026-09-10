@@ -1,9 +1,7 @@
 #include "../commands.h"
+#include "common.h"
 #include <stdio.h>
 
-#include <boggle/log.h>
-#include <boggle/grid_parser.h>
-#include <boggle/dictionary.h>
 #include <boggle/validator.h>
 
 int cli_cmd_validate(const CliArgs* args) {
@@ -12,22 +10,18 @@ int cli_cmd_validate(const CliArgs* args) {
     CliDictData dictData = cli_get_arg(args, CLI_ARG_DICT)->dict;
     CliWordData wordData = cli_get_arg(args, CLI_ARG_WORD)->word;
 
-    // load grid
-    BglGrid* grid = bgl_grid_parser_parse(gridData.path);
+    BglGrid* grid = cli_load_grid(gridData.path);
     if (!grid) {
-        BGL_LOG_E("failed to parse grid: %s", gridData.path);
         goto ret;
     }
 
     bgl_grid_print(grid);
 
-    // load dict
-    BglDictionary* dict = bgl_dict_load(dictData.path);
+    BglDictionary* dict = cli_load_dict(dictData.path);
     if (!dict) {
-        BGL_LOG_E("failed to parse dict: %s", dictData.path);
         goto cleanup1;
     }
-    
+
     if (!bgl_dict_contains_cstr(dict, wordData.word)) {
         printf("%s is not in the dictionary\n", wordData.word);
         res = 0;
@@ -37,14 +31,7 @@ int cli_cmd_validate(const CliArgs* args) {
     BglPath path;
     if (bgl_validate_word(grid, dict, wordData.word, &path)) {
         printf("%s is in the grid:\n", wordData.word);
-        for (const BglPos* it = path.positions; it < path.positions + path.length; it++) {
-            if (it == path.positions) {
-                printf("(%d, %d) ", it->row, it->col);
-            }
-            else {
-                printf("-> (%d, %d) ", it->row, it->col);
-            }
-        }
+        cli_print_path(&path);
         printf("\n");
     }
     else {

@@ -101,6 +101,7 @@ target_compile_definitions(boggle PRIVATE
 add_executable(boggle_cli
     src/cli/main.c
     src/cli/args.c
+    src/cli/commands/common.c
     src/cli/commands/generate.c
     src/cli/commands/validate.c
     src/cli/commands/solve.c
