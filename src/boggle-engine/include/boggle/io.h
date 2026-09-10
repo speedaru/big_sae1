@@ -15,4 +15,6 @@
  */
 BGL_API bool bgl_read_file(const char* path, char** out_data, size_t* out_size);
 
+BGL_API bool bgl_file_exists(const char* path);
+
 #endif /* BGL_IO_H */

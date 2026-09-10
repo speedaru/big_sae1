@@ -75,3 +75,12 @@ bool bgl_read_file(const char* path, char** out_data, size_t* out_size) {
     BGL_LOG_T("read %zu bytes from '%s'", total_read, path);
     return true;
 }
+
+bool bgl_file_exists(const char* path) {
+    if (path == NULL) return false;
+
+    DWORD dwAttrib = GetFileAttributes(path);
+
+    // not invalid attributes, not a directory
+    return (dwAttrib != INVALID_FILE_ATTRIBUTES && !(dwAttrib & FILE_ATTRIBUTE_DIRECTORY));
+}

@@ -73,3 +73,9 @@ bool bgl_read_file(const char* path, char** out_data, size_t* out_size) {
     BGL_LOG_T("read %zu bytes from '%s'", total_read, path);
     return true;
 }
+
+bool bgl_file_exists(const char* path) {
+    if (path == NULL) return false;
+
+    return access(path, F_OK) == 0;
+}
