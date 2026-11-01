@@ -1,0 +1,13 @@
+Vous trouverez ci-dessous les consignes/informations complémentaires concernant le module base de données de votre SAE pour le premier semestre.
+
+Votre base de données devra être sous PostGRESQL. 
+
+Vous devrez y stocker les données afférentes aux différents modules notamment :
+
+- Les données des utilisateurs
+- Les données des parties (grille,résultats de partie, scores, joueurs), tout ce qui est necessaire pour la traçabilité des parties.
+- Les données de partie devront être stockées dans la base au format JSON/JSONB. Votre code devra utiliser les opérateurs spécifiques de PostGRESQL concernant le format JSON pour les interrogations.
+
+Vous devrez utiliser des index adéquats pour les données JSON.
+
+Vous devrez générer une procédure stockée permettant l'affichage des données d'une partie via une simple SELECT.
