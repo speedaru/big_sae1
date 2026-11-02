@@ -39,13 +39,8 @@ set(BOGGLE_LIB_SOURCES
     src/file_parser.c
     src/vector.c
     src/grid_parser.c
+    src/io.c
 )
-
-if(WIN32)
-    list(APPEND BOGGLE_LIB_SOURCES src/io_win32.c)
-else()
-    list(APPEND BOGGLE_LIB_SOURCES src/io_unix.c)
-endif()
 
 set(BOGGLE_LIB_HEADERS
     include/boggle/boggle.h
@@ -88,9 +83,14 @@ set_target_properties(boggle PROPERTIES
     OUTPUT_NAME "boggle"
 )
 
-target_compile_definitions(boggle PRIVATE
-    BGL_BUILDING_DLL
-    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+# BGL_SHARED is PUBLIC so everything linking the DLL (CLI, tests) sees the
+# dllimport declarations; the SAE Makefile build doesn't define it (static build).
+target_compile_definitions(boggle
+    PUBLIC
+        BGL_SHARED
+    PRIVATE
+        BGL_BUILDING_DLL
+        $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
 )
 
 # --- boggle_cli: CLI executable -----------------------------------------
