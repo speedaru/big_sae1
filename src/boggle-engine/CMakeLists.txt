@@ -205,9 +205,31 @@ target_compile_definitions(test_grid_parser PRIVATE
 )
 add_test(NAME grid_parser COMMAND test_grid_parser)
 
+# --- SAE L1 executables (apps/*.c) -------------------------------------
+# The deliverable is built by the hand-written Makefile (see build_sae.py).
+# This option also builds the same apps/*.c from CMake, linked against the
+# shared library, mainly so they appear in compile_commands.json for clangd
+# and can be built from the IDE. One executable per apps/<name>.c.
+
+option(BOGGLE_BUILD_SAE_APPS "Also build the SAE L1 executables from apps/*.c" ON)
+
+set(BOGGLE_SAE_APP_TARGETS)
+if(BOGGLE_BUILD_SAE_APPS)
+    file(GLOB BOGGLE_SAE_APP_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/apps/*.c)
+
+    foreach(_app_source IN LISTS BOGGLE_SAE_APP_SOURCES)
+        get_filename_component(_app_name ${_app_source} NAME_WE)
+
+        add_executable(${_app_name} ${_app_source})
+        target_link_libraries(${_app_name} PRIVATE boggle)
+
+        list(APPEND BOGGLE_SAE_APP_TARGETS ${_app_name})
+    endforeach()
+endif()
+
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_vector test_args test_grid_parser)
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_vector test_args test_grid_parser ${BOGGLE_SAE_APP_TARGETS})
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
@@ -215,6 +237,14 @@ foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary tes
         target_compile_definitions(${_boggle_target} PRIVATE _CRT_SECURE_NO_WARNINGS)
     endif()
 endforeach()
+
+# the professor's Makefile builds with -Werror, do the same for the apps so
+# warnings are caught from the CMake build too
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    foreach(_app_target ${BOGGLE_SAE_APP_TARGETS})
+        target_compile_options(${_app_target} PRIVATE -Werror)
+    endforeach()
+endif()
 
 # NOTE: test_trie, test_grid, test_dictionary, and test_validator are
 # wired up; the solver/score tests/*.c files are still empty placeholders.
