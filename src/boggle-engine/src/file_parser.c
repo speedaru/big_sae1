@@ -65,7 +65,7 @@ static double bgl_strtof(const char* start, const char* end) {
     size_t len = (size_t)(end - start);
     assert(sizeof(buff) > len);
 
-    memcpy_s(buff, sizeof(buff), start, len);
+    memcpy(buff, start, len);
     buff[len] = '\0';
 
     return strtof(buff, NULL);
