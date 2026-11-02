@@ -7,3 +7,7 @@
 *build/
 *intermediate/
 
+
+# sorties du Makefile (rendu L1)
+bin/
+obj/
