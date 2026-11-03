@@ -1,6 +1,7 @@
 #include <boggle/grid_parser.h>
 
 #include <stdio.h>
+#include <string.h>
 
 #include <boggle/alloc.h>
 
@@ -13,6 +14,11 @@ static int g_failures = 0;
             g_failures++; \
         } \
     } while (0)
+
+static bool cell_is(const BglGrid* grid, int row, int col, const char* letters) {
+    const BglLetter* cell = bgl_grid_at(grid, row, col);
+    return cell && strcmp(cell->letters, letters) == 0;
+}
 
 /* BGL_TEST_FIXTURES_DIR is injected by CMake as an absolute path */
 #define FIXTURE(name) BGL_TEST_FIXTURES_DIR "/" name
@@ -66,8 +72,8 @@ static void test_trims_crlf(void) {
 
     CHECK(grid->rows == 4);
     CHECK(grid->cols == 4);
-    CHECK(bgl_grid_at(grid, 0, 0) == 'e');
-    CHECK(bgl_grid_at(grid, 0, 3) == 's');
+    CHECK(cell_is(grid, 0, 0, "E"));
+    CHECK(cell_is(grid, 0, 3, "S"));
 
     bgl_grid_destroy(grid);
 }
@@ -84,10 +90,11 @@ static void test_parse_valid_grid(void) {
     CHECK(grid->rows == 4);
     CHECK(grid->cols == 4);
 
-    static const char* expected[] = { "eues", "oini", "ijel", "miae" };
+    static const char* expected[] = { "EUES", "OINI", "IJEL", "MIAE" };
     for (int row = 0; row < 4; row++) {
         for (int col = 0; col < 4; col++) {
-            CHECK(bgl_grid_at(grid, row, col) == expected[row][col]);
+            char letters[2] = { expected[row][col], '\0' };
+            CHECK(cell_is(grid, row, col, letters));
         }
     }
 

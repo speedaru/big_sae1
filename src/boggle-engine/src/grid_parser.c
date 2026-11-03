@@ -122,7 +122,12 @@ static bool on_line_extract_grid(const BglToken* line, void* userData) {
     }
 
     for (int i = 0; i < lineLen; i++) {
-        bgl_grid_set(ctx->grid, ctx->currentRow, i, line->start[i]);
+        // one char per cell in this file format
+        char cell[2] = { line->start[i], '\0' };
+        if (!bgl_grid_set(ctx->grid, (int)ctx->currentRow, i, cell)) {
+            BGL_LOG_E("invalid cell '%c' at row %zu, column %d", cell[0], ctx->currentRow, i);
+            return false;
+        }
     }
 
     ctx->currentRow++;

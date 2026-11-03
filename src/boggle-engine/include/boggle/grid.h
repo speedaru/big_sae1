@@ -9,6 +9,7 @@
 
 #define BGL_GRID_NEIGHBOR_COUNT 8
 #define BGL_PATH_MAX_LENGTH 8
+#define BGL_WORD_MAX_LEN (BGL_PATH_MAX_LENGTH * BGL_LETTER_MAX_LEN)
 
 typedef struct {
     int row;
@@ -21,11 +22,11 @@ typedef struct {
     BglPos positions[BGL_PATH_MAX_LENGTH];
 } BglPath;
 
-// L x C grid of letters stored in a flat array
+// grid stored in a flat array
 typedef struct {
     int rows;
     int cols;
-    char cells[];
+    BglLetter cells[];
 } BglGrid;
 
 BGL_API BglGrid* bgl_grid_create(int rows, int cols);
@@ -34,14 +35,14 @@ BGL_API void bgl_grid_destroy(BglGrid* grid);
 
 BGL_API void bgl_grid_print(BglGrid* grid);
 
-/**
- * @return true on success
- */
+/** returns true on success */
 BGL_API bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFreq* frequencies, size_t frequency_count);
 
-BGL_API char bgl_grid_at(const BglGrid* grid, int row, int col);
+// returns NULL if (row, col) is outside of the grid
+BGL_API const BglLetter* bgl_grid_at(const BglGrid* grid, int row, int col);
 
-BGL_API void bgl_grid_set(BglGrid* grid, int row, int col, char letter);
+// stores 1 or 2 letters (uppercased) in the cell, returns false and doesn't touch the cell if invalid
+BGL_API bool bgl_grid_set(BglGrid* grid, int row, int col, const char* letters);
 
 // fills out_neighbors with the connected neighbors of pos and returns how many were written
 BGL_API int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[BGL_GRID_NEIGHBOR_COUNT]);

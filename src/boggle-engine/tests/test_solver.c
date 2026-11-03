@@ -4,6 +4,7 @@
 #include <boggle/alloc.h>
 #include <boggle/log.h>
 
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -24,9 +25,15 @@ static int g_failures = 0;
 /* BglVector mechanics (create/push_back/grow) are covered generically by
  * test_vector.c -- this file only tests bgl_solve's own behavior. */
 static bool found_words_contains(const BglVector* words, const char* word) {
+    // found words are uppercase, the expected ones are written in lowercase
+    char upper[BGL_WORD_MAX_LEN + 1] = { 0 };
+    for (size_t i = 0; word[i] && i < BGL_WORD_MAX_LEN; i++) {
+        upper[i] = (char)toupper((unsigned char)word[i]);
+    }
+
     for (size_t i = 0; i < words->size; i++) {
         const BglFoundWord* fw = (const BglFoundWord*)bgl_vec_at(words, i);
-        if (strncmp(fw->word, word, BGL_PATH_MAX_LENGTH) == 0) {
+        if (strcmp(fw->word, upper) == 0) {
             return true;
         }
     }
@@ -47,22 +54,22 @@ static bool found_words_contains(const BglVector* words, const char* word) {
  */
 static BglGrid* make_spec_grid(void) {
     BglGrid* grid = bgl_grid_create(4, 4);
-    bgl_grid_set(grid, 0, 0, 'e');
-    bgl_grid_set(grid, 0, 1, 'u');
-    bgl_grid_set(grid, 0, 2, 'e');
-    bgl_grid_set(grid, 0, 3, 's');
-    bgl_grid_set(grid, 1, 0, 'o');
-    bgl_grid_set(grid, 1, 1, 'i');
-    bgl_grid_set(grid, 1, 2, 'n');
-    bgl_grid_set(grid, 1, 3, 'i');
-    bgl_grid_set(grid, 2, 0, 'i');
-    bgl_grid_set(grid, 2, 1, 'j');
-    bgl_grid_set(grid, 2, 2, 'e');
-    bgl_grid_set(grid, 2, 3, 'l');
-    bgl_grid_set(grid, 3, 0, 'm');
-    bgl_grid_set(grid, 3, 1, 'i');
-    bgl_grid_set(grid, 3, 2, 'a');
-    bgl_grid_set(grid, 3, 3, 'e');
+    bgl_grid_set(grid, 0, 0, "e");
+    bgl_grid_set(grid, 0, 1, "u");
+    bgl_grid_set(grid, 0, 2, "e");
+    bgl_grid_set(grid, 0, 3, "s");
+    bgl_grid_set(grid, 1, 0, "o");
+    bgl_grid_set(grid, 1, 1, "i");
+    bgl_grid_set(grid, 1, 2, "n");
+    bgl_grid_set(grid, 1, 3, "i");
+    bgl_grid_set(grid, 2, 0, "i");
+    bgl_grid_set(grid, 2, 1, "j");
+    bgl_grid_set(grid, 2, 2, "e");
+    bgl_grid_set(grid, 2, 3, "l");
+    bgl_grid_set(grid, 3, 0, "m");
+    bgl_grid_set(grid, 3, 1, "i");
+    bgl_grid_set(grid, 3, 2, "a");
+    bgl_grid_set(grid, 3, 3, "e");
     return grid;
 }
 
@@ -113,10 +120,10 @@ static void test_solve_excludes_unreachable_and_invalid_words(void) {
  * produce a valid, empty word list -- not a NULL pointer or a crash. */
 static void test_solve_on_grid_with_no_matches_returns_empty_list(void) {
     BglGrid* grid = bgl_grid_create(2, 2);
-    bgl_grid_set(grid, 0, 0, 'x');
-    bgl_grid_set(grid, 0, 1, 'x');
-    bgl_grid_set(grid, 1, 0, 'x');
-    bgl_grid_set(grid, 1, 1, 'x');
+    bgl_grid_set(grid, 0, 0, "x");
+    bgl_grid_set(grid, 0, 1, "x");
+    bgl_grid_set(grid, 1, 0, "x");
+    bgl_grid_set(grid, 1, 1, "x");
 
     BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
     CHECK(dict != NULL);
@@ -124,6 +131,37 @@ static void test_solve_on_grid_with_no_matches_returns_empty_list(void) {
     BglVector found = bgl_solve(grid, dict);
     CHECK(bgl_vec_valid(&found));
     CHECK(found.size == 0);
+
+    bgl_vec_destroy(&found);
+    bgl_dict_destroy(dict);
+    bgl_grid_destroy(grid);
+}
+
+/* QU A / I X: "quai" and "qui" are found with their 4 and 3 letters, a QU cell is one path step */
+static void test_solve_with_qu_cell(void) {
+    BglGrid* grid = bgl_grid_create(2, 2);
+    bgl_grid_set(grid, 0, 0, "QU");
+    bgl_grid_set(grid, 0, 1, "A");
+    bgl_grid_set(grid, 1, 0, "I");
+    bgl_grid_set(grid, 1, 1, "X");
+
+    BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
+    CHECK(dict != NULL);
+
+    BglVector found = bgl_solve(grid, dict);
+    CHECK(bgl_vec_valid(&found));
+
+    CHECK(found_words_contains(&found, "quai"));
+    CHECK(found_words_contains(&found, "qui"));
+    CHECK(!found_words_contains(&found, "que"));
+    CHECK(!found_words_contains(&found, "qai"));
+
+    for (size_t i = 0; i < found.size; i++) {
+        const BglFoundWord* fw = (const BglFoundWord*)bgl_vec_at(&found, i);
+        if (strcmp(fw->word, "QUAI") == 0) {
+            CHECK(fw->path.length == 3);
+        }
+    }
 
     bgl_vec_destroy(&found);
     bgl_dict_destroy(dict);
@@ -145,6 +183,7 @@ int main(void) {
     test_solve_finds_every_spec_example_word();
     test_solve_excludes_unreachable_and_invalid_words();
     test_solve_on_grid_with_no_matches_returns_empty_list();
+    test_solve_with_qu_cell();
     test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {

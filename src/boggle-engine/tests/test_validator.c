@@ -29,15 +29,15 @@ static int g_failures = 0;
  * the single 'c' cell, which must be rejected. */
 static BglGrid* make_small_grid(void) {
     BglGrid* grid = bgl_grid_create(3, 3);
-    bgl_grid_set(grid, 0, 0, 'c');
-    bgl_grid_set(grid, 0, 1, 'a');
-    bgl_grid_set(grid, 0, 2, 't');
-    bgl_grid_set(grid, 1, 0, 'x');
-    bgl_grid_set(grid, 1, 1, 'x');
-    bgl_grid_set(grid, 1, 2, 'x');
-    bgl_grid_set(grid, 2, 0, 'x');
-    bgl_grid_set(grid, 2, 1, 'x');
-    bgl_grid_set(grid, 2, 2, 'r');
+    bgl_grid_set(grid, 0, 0, "c");
+    bgl_grid_set(grid, 0, 1, "a");
+    bgl_grid_set(grid, 0, 2, "t");
+    bgl_grid_set(grid, 1, 0, "x");
+    bgl_grid_set(grid, 1, 1, "x");
+    bgl_grid_set(grid, 1, 2, "x");
+    bgl_grid_set(grid, 2, 0, "x");
+    bgl_grid_set(grid, 2, 1, "x");
+    bgl_grid_set(grid, 2, 2, "r");
     return grid;
 }
 
@@ -51,22 +51,22 @@ static BglGrid* make_small_grid(void) {
  * to reuse the starting 's' cell). */
 static BglGrid* make_spec_grid(void) {
     BglGrid* grid = bgl_grid_create(4, 4);
-    bgl_grid_set(grid, 0, 0, 'e');
-    bgl_grid_set(grid, 0, 1, 'u');
-    bgl_grid_set(grid, 0, 2, 'e');
-    bgl_grid_set(grid, 0, 3, 's');
-    bgl_grid_set(grid, 1, 0, 'o');
-    bgl_grid_set(grid, 1, 1, 'i');
-    bgl_grid_set(grid, 1, 2, 'n');
-    bgl_grid_set(grid, 1, 3, 'i');
-    bgl_grid_set(grid, 2, 0, 'i');
-    bgl_grid_set(grid, 2, 1, 'j');
-    bgl_grid_set(grid, 2, 2, 'e');
-    bgl_grid_set(grid, 2, 3, 'l');
-    bgl_grid_set(grid, 3, 0, 'm');
-    bgl_grid_set(grid, 3, 1, 'i');
-    bgl_grid_set(grid, 3, 2, 'a');
-    bgl_grid_set(grid, 3, 3, 'e');
+    bgl_grid_set(grid, 0, 0, "e");
+    bgl_grid_set(grid, 0, 1, "u");
+    bgl_grid_set(grid, 0, 2, "e");
+    bgl_grid_set(grid, 0, 3, "s");
+    bgl_grid_set(grid, 1, 0, "o");
+    bgl_grid_set(grid, 1, 1, "i");
+    bgl_grid_set(grid, 1, 2, "n");
+    bgl_grid_set(grid, 1, 3, "i");
+    bgl_grid_set(grid, 2, 0, "i");
+    bgl_grid_set(grid, 2, 1, "j");
+    bgl_grid_set(grid, 2, 2, "e");
+    bgl_grid_set(grid, 2, 3, "l");
+    bgl_grid_set(grid, 3, 0, "m");
+    bgl_grid_set(grid, 3, 1, "i");
+    bgl_grid_set(grid, 3, 2, "a");
+    bgl_grid_set(grid, 3, 3, "e");
     return grid;
 }
 
@@ -176,6 +176,49 @@ static void test_spec_example_rejected_word(void) {
     bgl_grid_destroy(grid);
 }
 
+/*   QU A
+ *   I  X
+ * a QU cell spells two letters of the word but is a single step of the path */
+static BglGrid* make_qu_grid(void) {
+    BglGrid* grid = bgl_grid_create(2, 2);
+    bgl_grid_set(grid, 0, 0, "QU");
+    bgl_grid_set(grid, 0, 1, "A");
+    bgl_grid_set(grid, 1, 0, "I");
+    bgl_grid_set(grid, 1, 1, "X");
+    return grid;
+}
+
+static void test_qu_cell_counts_as_one_step(void) {
+    BglGrid* grid = make_qu_grid();
+    BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
+    CHECK(dict != NULL);
+
+    BglPath path;
+    CHECK(bgl_validate_word(grid, dict, "QUAI", &path));
+    CHECK(path.length == 3);
+    CHECK(path.positions[0].row == 0 && path.positions[0].col == 0); /* QU */
+    CHECK(path.positions[1].row == 0 && path.positions[1].col == 1); /* A */
+    CHECK(path.positions[2].row == 1 && path.positions[2].col == 0); /* I */
+
+    CHECK(bgl_validate_word(grid, dict, "qui", NULL));
+
+    bgl_dict_destroy(dict);
+    bgl_grid_destroy(grid);
+}
+
+/* "que" has no E on the grid, "qai" would need a lone Q */
+static void test_qu_cell_is_never_a_lone_q(void) {
+    BglGrid* grid = make_qu_grid();
+    BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
+    CHECK(dict != NULL);
+
+    CHECK(!bgl_validate_word(grid, dict, "QUE", NULL));
+    CHECK(!bgl_validate_word(grid, dict, "QAI", NULL));
+
+    bgl_dict_destroy(dict);
+    bgl_grid_destroy(grid);
+}
+
 static void test_memory_leaks(size_t previousBytes) {
     CHECK(bgl_alloc_bytes_allocated() == previousBytes);
 }
@@ -204,6 +247,8 @@ int main(void) {
     test_no_repeat_cell_in_path();
     test_spec_example_accepted_words();
     test_spec_example_rejected_word();
+    test_qu_cell_counts_as_one_step();
+    test_qu_cell_is_never_a_lone_q();
     test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {

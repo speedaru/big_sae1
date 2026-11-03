@@ -1,0 +1,7 @@
+# Dictionary fixture for the QU cell tests (grid: QU A / I X).
+# "qai" must never match: a QU cell can not be used as a lone Q.
+
+quai 1.0
+qui 1.0
+que 1.0
+qai 1.0

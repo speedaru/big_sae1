@@ -1,5 +1,5 @@
 #include <boggle/solver.h>
-#include <memory.h>
+#include <string.h>
 
 #include <boggle/alloc.h>
 #include <boggle/log.h>
@@ -14,17 +14,17 @@ typedef struct {
     BglVector* wordList;
 } BglSolveContext;
 
-static void found_word_add_letter(BglFoundWord* word, BglPos pos, char letter);
+static void found_word_add_cell(BglFoundWord* word, BglPos pos, const BglLetter* cell);
 
 static bool path_contains_pos(const BglPath* path, BglPos pos);
 
 /**
- * @brief tries to use the letter at pos as the next letter following node.
- * on success, fills outPrefix with prefix extended by pos's letter, pushes
+ * @brief tries to use the cell at pos (1 or 2 letters) as the next letters following node.
+ * on success, fills outPrefix with prefix extended by pos's cell, pushes
  * the completed word to ctx->wordList if it's a full word, and returns the
  * trie node reached.
- * @return the trie node reached, or NULL if pos's letter isn't a valid next
- * letter from node (outPrefix is left untouched in that case)
+ * @return the trie node reached, or NULL if pos's letters aren't a valid next
+ * step from node (outPrefix is left untouched in that case)
  */
 static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos pos, const BglTrieNode* node, const BglFoundWord* prefix, BglFoundWord* outPrefix);
 
@@ -56,10 +56,10 @@ BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
 }
 
 
-static void found_word_add_letter(BglFoundWord* word, BglPos pos, char letter) {
-    size_t prevLen = word->path.length;
-    word->word[prevLen] = letter;
-    word->path.positions[prevLen] = pos;
+static void found_word_add_cell(BglFoundWord* word, BglPos pos, const BglLetter* cell) {
+    // word is zero initialized so strcat keeps it null terminated
+    strcat(word->word, cell->letters);
+    word->path.positions[word->path.length] = pos;
     word->path.length++;
 }
 
@@ -73,24 +73,30 @@ static bool path_contains_pos(const BglPath* path, BglPos pos) {
 }
 
 static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos pos, const BglTrieNode* node, const BglFoundWord* prefix, BglFoundWord* outPrefix) {
-    char letter = bgl_grid_at(ctx->grid, pos.row, pos.col);
-
-    // check if letter exists in trie children
-    int letterIdx = bgl_trie_calc_letter_idx(letter);
-    if (letterIdx < 0) {
-        // not a letter
+    const BglLetter* cell = bgl_grid_at(ctx->grid, pos.row, pos.col);
+    if (!cell || prefix->path.length >= BGL_PATH_MAX_LENGTH) {
         return NULL;
     }
 
-    const BglTrieNode* child = node->children[letterIdx];
-    if (!child) {
-        // letter doesn't form a valid prefix
-        return NULL;
+    // walk the trie one letter at a time, every letter of the cell must form a valid prefix
+    const BglTrieNode* child = node;
+    for (const char* it = cell->letters; *it; it++) {
+        int letterIdx = bgl_trie_calc_letter_idx(*it);
+        if (letterIdx < 0) {
+            // not a letter
+            return NULL;
+        }
+
+        child = child->children[letterIdx];
+        if (!child) {
+            // letters don't form a valid prefix
+            return NULL;
+        }
     }
 
-    // current letter forms a valid prefix so make a copy of previous prefix and add current letter
+    // cell forms a valid prefix so make a copy of previous prefix and add current cell
     memcpy(outPrefix, prefix, sizeof(BglFoundWord));
-    found_word_add_letter(outPrefix, pos, letter);
+    found_word_add_cell(outPrefix, pos, cell);
 
     // check if current cell forms a word
     if (child->is_word) {

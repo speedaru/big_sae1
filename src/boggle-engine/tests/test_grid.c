@@ -3,6 +3,7 @@
 #include <boggle/log.h>
 
 #include <stdio.h>
+#include <string.h>
 
 static int g_failures = 0;
 
@@ -13,6 +14,11 @@ static int g_failures = 0;
             g_failures++; \
         } \
     } while (0)
+
+static bool cell_is(const BglGrid* grid, int row, int col, const char* letters) {
+    const BglLetter* cell = bgl_grid_at(grid, row, col);
+    return cell && strcmp(cell->letters, letters) == 0;
+}
 
 static void test_create_has_correct_dimensions(void) {
     BglGrid* grid = bgl_grid_create(4, 4);
@@ -26,13 +32,14 @@ static void test_create_has_correct_dimensions(void) {
 static void test_set_and_at_roundtrip(void) {
     BglGrid* grid = bgl_grid_create(4, 4);
 
-    bgl_grid_set(grid, 0, 0, 'A');
-    bgl_grid_set(grid, 3, 3, 'Z');
-    bgl_grid_set(grid, 1, 2, 'M');
+    // lowercase on purpose, cells are stored in uppercase
+    bgl_grid_set(grid, 0, 0, "a");
+    bgl_grid_set(grid, 3, 3, "z");
+    bgl_grid_set(grid, 1, 2, "m");
 
-    CHECK(bgl_grid_at(grid, 0, 0) == 'a');
-    CHECK(bgl_grid_at(grid, 3, 3) == 'z');
-    CHECK(bgl_grid_at(grid, 1, 2) == 'm');
+    CHECK(cell_is(grid, 0, 0, "A"));
+    CHECK(cell_is(grid, 3, 3, "Z"));
+    CHECK(cell_is(grid, 1, 2, "M"));
 
     bgl_grid_destroy(grid);
 }
@@ -44,13 +51,13 @@ static void test_set_and_at_roundtrip_rectangular(void) {
     CHECK(grid->rows == 3);
     CHECK(grid->cols == 5);
 
-    bgl_grid_set(grid, 0, 0, 'A');
-    bgl_grid_set(grid, 2, 4, 'Z'); /* last cell: row 2, col 4 */
-    bgl_grid_set(grid, 1, 3, 'M');
+    bgl_grid_set(grid, 0, 0, "A");
+    bgl_grid_set(grid, 2, 4, "Z"); /* last cell: row 2, col 4 */
+    bgl_grid_set(grid, 1, 3, "M");
 
-    CHECK(bgl_grid_at(grid, 0, 0) == 'a');
-    CHECK(bgl_grid_at(grid, 2, 4) == 'z');
-    CHECK(bgl_grid_at(grid, 1, 3) == 'm');
+    CHECK(cell_is(grid, 0, 0, "A"));
+    CHECK(cell_is(grid, 2, 4, "Z"));
+    CHECK(cell_is(grid, 1, 3, "M"));
 
     bgl_grid_destroy(grid);
 }
@@ -123,7 +130,6 @@ static void test_neighbors_degenerate_grids(void) {
  * with weight 0 must never be drawn -- a large-enough grid makes this a
  * deterministic check rather than a flaky probabilistic one. */
 static void test_generate_random_uses_only_given_letters(void) {
-    // uppercase on purpose, cells are stored in lowercase
     BglLetterFreq freqs[] = {
         { .letter = { "A" }, .weight = 10 },
         { .letter = { "B" }, .weight = 2 },
@@ -142,14 +148,48 @@ static void test_generate_random_uses_only_given_letters(void) {
     size_t bCount = 0;
     for (int r = 0; r < grid->rows; r++) {
         for (int c = 0; c < grid->cols; c++) {
-            char ch = bgl_grid_at(grid, r, c);
-            if (ch == 'a') { aCount++; }
-            else if (ch == 'b') { bCount++; }
+            if (cell_is(grid, r, c, "A")) { aCount++; }
+            else if (cell_is(grid, r, c, "B")) { bCount++; }
         }
     }
 
     CHECK(aCount > bCount);
     CHECK(aCount && bCount); // at least 1 a and 1 b
+
+    bgl_grid_destroy(grid);
+}
+
+static void test_set_accepts_pairs_and_rejects_invalid_cells(void) {
+    BglGrid* grid = bgl_grid_create(2, 2);
+
+    CHECK(bgl_grid_set(grid, 0, 0, "qu"));
+    CHECK(cell_is(grid, 0, 0, "QU"));
+
+    // a rejected value must leave the cell as it was
+    CHECK(!bgl_grid_set(grid, 0, 0, "ABC"));
+    CHECK(!bgl_grid_set(grid, 0, 0, "A1"));
+    CHECK(!bgl_grid_set(grid, 0, 0, ""));
+    CHECK(!bgl_grid_set(grid, 0, 0, NULL));
+    CHECK(cell_is(grid, 0, 0, "QU"));
+
+    CHECK(!bgl_grid_set(grid, 2, 0, "A"));
+    CHECK(bgl_grid_at(grid, 2, 0) == NULL);
+
+    bgl_grid_destroy(grid);
+}
+
+static void test_generate_random_can_draw_pairs(void) {
+    BglLetterFreq freqs[] = {
+        { .letter = { "QU" }, .weight = 1 },
+    };
+
+    BglGrid* grid = bgl_grid_create(3, 3);
+    CHECK(bgl_grid_generate_random(grid, freqs, 1));
+    for (int r = 0; r < grid->rows; r++) {
+        for (int c = 0; c < grid->cols; c++) {
+            CHECK(cell_is(grid, r, c, "QU"));
+        }
+    }
 
     bgl_grid_destroy(grid);
 }
@@ -169,6 +209,8 @@ int main(void) {
     test_neighbors_are_in_bounds_and_adjacent();
     test_neighbors_degenerate_grids();
     test_generate_random_uses_only_given_letters();
+    test_set_accepts_pairs_and_rejects_invalid_cells();
+    test_generate_random_can_draw_pairs();
     test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {

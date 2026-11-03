@@ -135,21 +135,21 @@ static void play_reveal(BglGrid* grid, BglDictionary* dict, const BglScorePolicy
     int wordsFound = 0;
     printf("\nall words on this grid:\n");
     for (const BglFoundWord* it = bgl_vec_begin(&allWords); it < (const BglFoundWord*)bgl_vec_end(&allWords); it++) {
-        if (cli_word_seen(&shown, it->word, it->path.length)) {
+        if (cli_word_seen(&shown, it->word, strlen(it->word))) {
             continue;
         }
-        cli_remember_word(&shown, it->word, it->path.length);
+        cli_remember_word(&shown, it->word, strlen(it->word));
 
         int points = bgl_score_word(policy, it);
         maxScore += points;
         totalWords++;
 
-        bool found = cli_word_seen(guessed, it->word, it->path.length);
+        bool found = cli_word_seen(guessed, it->word, strlen(it->word));
         if (found) {
             wordsFound++;
         }
 
-        printf("  [%c] %.*s (%d points)\n", found ? 'x' : ' ', (int)it->path.length, it->word, points);
+        printf("  [%c] %s (%d points)\n", found ? 'x' : ' ', it->word, points);
     }
 
     printf("\nyou scored %d / %d points (%d/%d words found)\n", playerScore, maxScore, wordsFound, totalWords);

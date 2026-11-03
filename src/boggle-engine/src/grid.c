@@ -18,7 +18,7 @@ BglGrid* bgl_grid_create(int rows, int cols) {
         return NULL;
     }
 
-    size_t gridSize = sizeof(char) * rows * cols;
+    size_t gridSize = sizeof(BglLetter) * rows * cols;
 
     // allocate grid
     BglGrid* grid = BGL_MALLOC(sizeof(BglGrid) + gridSize);
@@ -45,7 +45,7 @@ void bgl_grid_destroy(BglGrid* grid) {
 void bgl_grid_print(BglGrid* grid) {
     for (int i = 0; i < grid->rows; i++) {
         for (int j = 0; j < grid->cols; j++) {
-            bgl_log_raw("%c ", grid->cells[i * grid->cols + j]);
+            bgl_log_raw("%s ", grid->cells[i * grid->cols + j].letters);
         }
         bgl_log_raw("\n");
     }
@@ -53,14 +53,6 @@ void bgl_grid_print(BglGrid* grid) {
 
 bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFreq* frequencies, size_t frequency_count) {
     bool result = false;
-
-    // cells hold a single char for now, pairs like QU are not supported yet
-    for (size_t i = 0; i < frequency_count; i++) {
-        if (strlen(frequencies[i].letter.letters) != 1) {
-            BGL_LOG_E("entry %zu is not a single letter, cells can't hold it yet", i);
-            return false;
-        }
-    }
 
     // copy only weights from frequencies for weighted distribution generator
     double* weights = (double*)BGL_MALLOC(sizeof(double) * frequency_count);
@@ -86,8 +78,10 @@ bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFreq* frequencies, s
     for (int i = 0; i < grid->rows; i++) {
         for (int j = 0; j < grid->cols; j++) {
             size_t randomIdx = bgl_random_wd_next(wd, &random);
-            char randomLetter = (char)tolower((unsigned char)frequencies[randomIdx].letter.letters[0]);
-            grid->cells[i * grid->cols + j] = randomLetter;
+            if (!bgl_grid_set(grid, i, j, frequencies[randomIdx].letter.letters)) {
+                bgl_random_wd_destroy(wd);
+                goto cleanup;
+            }
         }
     }
 
@@ -100,22 +94,40 @@ cleanup:
     return result;
 }
 
-char bgl_grid_at(const BglGrid* grid, int row, int col) {
+const BglLetter* bgl_grid_at(const BglGrid* grid, int row, int col) {
     if (!grid_valid_pos(grid, row, col)) {
         BGL_LOG_W("trying to access grid (at) at (%d, %d) but grid dimensions are %d x %d", row, col, grid->rows, grid->cols);
-        return '0';
+        return NULL;
     }
 
-    return grid->cells[row * grid->cols + col];
+    return &grid->cells[row * grid->cols + col];
 }
 
-void bgl_grid_set(BglGrid* grid, int row, int col, char letter) {
+bool bgl_grid_set(BglGrid* grid, int row, int col, const char* letters) {
     if (!grid_valid_pos(grid, row, col)) {
         BGL_LOG_W("trying to access grid (set) at (%d, %d) but grid dimensions are %d x %d", row, col, grid->rows, grid->cols);
-        return;
+        return false;
     }
 
-    grid->cells[row * grid->cols + col] = tolower(letter);
+    size_t len = letters ? strlen(letters) : 0;
+    if (len < 1 || len > BGL_LETTER_MAX_LEN) {
+        BGL_LOG_W("a cell must hold 1 to %d letters, got '%s'", BGL_LETTER_MAX_LEN, letters ? letters : "(null)");
+        return false;
+    }
+
+    for (size_t i = 0; i < len; i++) {
+        if (!isalpha((unsigned char)letters[i])) {
+            BGL_LOG_W("cell '%s' contains a char that is not a letter", letters);
+            return false;
+        }
+    }
+
+    BglLetter* cell = &grid->cells[row * grid->cols + col];
+    memset(cell, 0, sizeof(*cell));
+    for (size_t i = 0; i < len; i++) {
+        cell->letters[i] = (char)toupper((unsigned char)letters[i]);
+    }
+    return true;
 }
 
 int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[BGL_GRID_NEIGHBOR_COUNT]) {

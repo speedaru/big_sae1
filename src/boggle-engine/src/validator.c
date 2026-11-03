@@ -1,18 +1,20 @@
 #include <boggle/validator.h>
+#include <ctype.h>
 #include <string.h>
 
 #include <boggle/log.h>
 
-/**
- * @brief true if pos already appears among the first path->length entries of path
- */
+// true if pos already appears among the first path->length entries of path
 static bool path_contains_pos(const BglPath* path, BglPos pos);
 
+// true if the letters of cell are exactly word[offset...]
+static bool cell_matches(const BglLetter* cell, const char* word, size_t wordLen, size_t offset);
+
 /**
- * @brief recursive DFS with backtracking
+ * @brief recursive DFS with backtracking, offset is how many letters of word are already matched
  * @return on success, path contains the full path to the word, on failure its unchanged
  */
-static bool grid_dfs(const BglGrid* grid, BglPos pos, const char* word, size_t wordLen, BglPath* path);
+static bool grid_dfs(const BglGrid* grid, BglPos pos, const char* word, size_t wordLen, size_t offset, BglPath* path);
 
 
 bool bgl_validate_word(const BglGrid* grid, const BglDictionary* dict, const char* word, BglPath* out_path) {
@@ -27,8 +29,8 @@ bool bgl_validate_word(const BglGrid* grid, const BglDictionary* dict, const cha
     }
 
     size_t wordLen = strlen(word);
-    if (wordLen == 0 || wordLen > BGL_PATH_MAX_LENGTH) {
-        BGL_LOG_W("word \"%s\" has length %zu, which can't fit in a path (max %d)", word, wordLen, BGL_PATH_MAX_LENGTH);
+    if (wordLen == 0 || wordLen > BGL_WORD_MAX_LEN) {
+        BGL_LOG_W("word '%s' has length %zu, which can't fit in a path (max %d)", word, wordLen, BGL_WORD_MAX_LEN);
         return false;
     }
 
@@ -39,7 +41,7 @@ bool bgl_validate_word(const BglGrid* grid, const BglDictionary* dict, const cha
             memset(&path, 0, sizeof(path));
 
             BglPos pos = { row, col };
-            if (grid_dfs(grid, pos, word, wordLen, &path)) {
+            if (grid_dfs(grid, pos, word, wordLen, 0, &path)) {
                 if (out_path) {
                     *out_path = path;
                 }
@@ -60,22 +62,38 @@ static bool path_contains_pos(const BglPath* path, BglPos pos) {
     return false;
 }
 
-static bool grid_dfs(const BglGrid* grid, BglPos pos, const char* word, size_t wordLen, BglPath* path) {
-    if (bgl_grid_at(grid, pos.row, pos.col) != word[path->length]) {
-        // wrong letter for this step
+static bool cell_matches(const BglLetter* cell, const char* word, size_t wordLen, size_t offset) {
+    size_t cellLen = strlen(cell->letters);
+    if (offset + cellLen > wordLen) {
         return false;
     }
 
-    if (path_contains_pos(path, pos)) {
-        // cell already used earlier in this path
+    for (size_t i = 0; i < cellLen; i++) {
+        if (cell->letters[i] != toupper((unsigned char)word[offset + i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool grid_dfs(const BglGrid* grid, BglPos pos, const char* word, size_t wordLen, size_t offset, BglPath* path) {
+    const BglLetter* cell = bgl_grid_at(grid, pos.row, pos.col);
+    if (!cell || !cell_matches(cell, word, wordLen, offset)) {
+        // wrong letters for this step
+        return false;
+    }
+
+    if (path_contains_pos(path, pos) || path->length == BGL_PATH_MAX_LENGTH) {
+        // cell already used earlier in this path, or path is full
         return false;
     }
 
     // extend the path with this cell
     path->positions[path->length] = pos;
     path->length++;
+    offset += strlen(cell->letters);
 
-    if (path->length == wordLen) {
+    if (offset == wordLen) {
         // matched every letter
         return true;
     }
@@ -83,7 +101,7 @@ static bool grid_dfs(const BglGrid* grid, BglPos pos, const char* word, size_t w
     BglPos neighbors[BGL_GRID_NEIGHBOR_COUNT];
     int neighborCount = bgl_grid_neighbors(grid, pos, neighbors);
     for (int i = 0; i < neighborCount; i++) {
-        if (grid_dfs(grid, neighbors[i], word, wordLen, path)) {
+        if (grid_dfs(grid, neighbors[i], word, wordLen, offset, path)) {
             return true;
         }
     }

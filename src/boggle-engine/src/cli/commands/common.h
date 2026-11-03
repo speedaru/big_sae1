@@ -34,7 +34,7 @@ void cli_print_path(const BglPath* path);
 
 // null-terminated copy of one word, null terminated, used by commands that need to remember
 // a set of words like deduping player guesses or solver results in play
-typedef char CliWordBuf[BGL_PATH_MAX_LENGTH + 1];
+typedef char CliWordBuf[BGL_WORD_MAX_LEN + 1];
 
 /**
  * @brief true if word is already present in words

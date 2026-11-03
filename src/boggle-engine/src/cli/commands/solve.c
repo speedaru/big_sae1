@@ -36,7 +36,7 @@ int cli_cmd_solve(const CliArgs* args) {
         int score = bgl_score_word(policy, it);
         totalScore += score;
 
-        printf("%.*s (%d points): ", (int)it->path.length, it->word, score);
+        printf("%s (%d points): ", it->word, score);
         cli_print_path(&it->path);
         printf("\n");
     }
