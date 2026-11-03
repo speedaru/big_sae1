@@ -1,8 +1,7 @@
 # letter frequency
-# line format: LETTER WEIGHT
-# weights dont have to up to 1
+# line format: LETTERS WEIGHT (positive integer)
 
-a 0.2
-x 1.0
-b 0.5
-c 0.2
+A 2
+X 10
+B 5
+C 2

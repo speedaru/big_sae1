@@ -5,6 +5,7 @@
 #include <stdbool.h>
 
 #include <boggle/export.h>
+#include <boggle/word.h>
 
 #define BGL_GRID_NEIGHBOR_COUNT 8
 #define BGL_PATH_MAX_LENGTH 8
@@ -19,12 +20,6 @@ typedef struct {
     size_t length;
     BglPos positions[BGL_PATH_MAX_LENGTH];
 } BglPath;
-
-// weight for one letter, used when generating a random grid
-typedef struct {
-    char letter;
-    double weight;
-} BglLetterFrequency;
 
 // L x C grid of letters stored in a flat array
 typedef struct {
@@ -42,7 +37,7 @@ BGL_API void bgl_grid_print(BglGrid* grid);
 /**
  * @return true on success
  */
-BGL_API bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFrequency* frequencies, size_t frequency_count);
+BGL_API bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFreq* frequencies, size_t frequency_count);
 
 BGL_API char bgl_grid_at(const BglGrid* grid, int row, int col);
 

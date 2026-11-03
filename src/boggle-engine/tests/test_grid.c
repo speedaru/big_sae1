@@ -123,9 +123,10 @@ static void test_neighbors_degenerate_grids(void) {
  * with weight 0 must never be drawn -- a large-enough grid makes this a
  * deterministic check rather than a flaky probabilistic one. */
 static void test_generate_random_uses_only_given_letters(void) {
-    BglLetterFrequency freqs[] = {
-        { 'a', 10.0 },
-        { 'b', 2.0 },
+    // uppercase on purpose, cells are stored in lowercase
+    BglLetterFreq freqs[] = {
+        { .letter = { "A" }, .weight = 10 },
+        { .letter = { "B" }, .weight = 2 },
     };
 
     int rows = 20;

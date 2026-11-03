@@ -3,11 +3,9 @@
 #include <string.h>
 #include <stdio.h>
 
-#include <boggle/file_parser.h>
+#include <boggle/frequency.h>
 #include <boggle/grid_parser.h>
 #include <boggle/log.h>
-
-static void on_letter_parsed(const char* token, size_t tokenLen, double weight, void* userData);
 
 
 BglGrid* cli_build_random_grid(int rows, int cols, const char* freqPath) {
@@ -17,21 +15,16 @@ BglGrid* cli_build_random_grid(int rows, int cols, const char* freqPath) {
         return NULL;
     }
 
-    BglVector frequencies = bgl_vec_create(sizeof(BglLetterFrequency), 64);
+    BglVector frequencies = bgl_freq_file_parse(freqPath);
     if (!bgl_vec_valid(&frequencies)) {
+        BGL_LOG_E("failed to parse file %s (expected format: LETTERS WEIGHT per line)", freqPath);
         bgl_grid_destroy(grid);
         return NULL;
     }
 
-    bool ok = bgl_file_parser_parse_file(freqPath, on_letter_parsed, &frequencies);
+    bool ok = bgl_grid_generate_random(grid, frequencies.items, frequencies.size);
     if (!ok) {
-        BGL_LOG_E("failed to parse file %s (expected format: LETTER WEIGHT per line)", freqPath);
-    }
-    else {
-        ok = bgl_grid_generate_random(grid, frequencies.items, frequencies.size);
-        if (!ok) {
-            BGL_LOG_E("failed to generate random grid with the parsed frequencies");
-        }
+        BGL_LOG_E("failed to generate random grid with the parsed frequencies");
     }
 
     bgl_vec_destroy(&frequencies);
@@ -88,14 +81,3 @@ void cli_remember_word(BglVector* words, const char* word, size_t len) {
     bgl_vec_push_back(words, buf);
 }
 
-static void on_letter_parsed(const char* token, size_t tokenLen, double weight, void* userData) {
-    BglVector* pFrequencies = (BglVector*)userData;
-
-    if (tokenLen != 1) {
-        BGL_LOG_E("expected only 1 letter, but got %.*s", tokenLen, token);
-        return;
-    }
-
-    BglLetterFrequency newItem = (BglLetterFrequency){ token[0], weight };
-    bgl_vec_push_back(pFrequencies, &newItem);
-}

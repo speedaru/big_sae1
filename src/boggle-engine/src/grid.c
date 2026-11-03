@@ -1,6 +1,6 @@
 #include <boggle/grid.h>
 #include <ctype.h>
-#include <memory.h>
+#include <string.h>
 
 #include <boggle/log.h>
 #include <boggle/alloc.h>
@@ -51,8 +51,16 @@ void bgl_grid_print(BglGrid* grid) {
     }
 }
 
-bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFrequency* frequencies, size_t frequency_count) {
+bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFreq* frequencies, size_t frequency_count) {
     bool result = false;
+
+    // cells hold a single char for now, pairs like QU are not supported yet
+    for (size_t i = 0; i < frequency_count; i++) {
+        if (strlen(frequencies[i].letter.letters) != 1) {
+            BGL_LOG_E("entry %zu is not a single letter, cells can't hold it yet", i);
+            return false;
+        }
+    }
 
     // copy only weights from frequencies for weighted distribution generator
     double* weights = (double*)BGL_MALLOC(sizeof(double) * frequency_count);
@@ -62,7 +70,7 @@ bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFrequency* frequenci
     }
 
     for (size_t i = 0; i < frequency_count; i++) {
-        weights[i] = frequencies[i].weight;
+        weights[i] = (double)frequencies[i].weight;
     }
 
     BglRandomWD* wd = bgl_random_wd_create(weights, frequency_count);
@@ -78,7 +86,7 @@ bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFrequency* frequenci
     for (int i = 0; i < grid->rows; i++) {
         for (int j = 0; j < grid->cols; j++) {
             size_t randomIdx = bgl_random_wd_next(wd, &random);
-            char randomLetter = frequencies[randomIdx].letter;
+            char randomLetter = (char)tolower((unsigned char)frequencies[randomIdx].letter.letters[0]);
             grid->cells[i * grid->cols + j] = randomLetter;
         }
     }
