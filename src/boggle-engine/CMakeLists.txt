@@ -30,7 +30,7 @@ set(BOGGLE_LIB_SOURCES
     src/dictionary.c
     src/validator.c
     src/solver.c
-    src/score.c
+    src/scoring.c
     src/trie.c
     src/log.c
     src/alloc.c
@@ -59,6 +59,7 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/vector.h
     include/boggle/grid_parser.h
     include/boggle/author.h
+    include/boggle/exit_codes.h
     src/trie.h
 )
 

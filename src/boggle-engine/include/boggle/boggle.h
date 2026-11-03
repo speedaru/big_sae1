@@ -10,5 +10,6 @@
 #include "boggle/solver.h"
 #include "boggle/score.h"
 #include "boggle/author.h"
+#include "boggle/exit_codes.h"
 
 #endif /* BGL_H */
