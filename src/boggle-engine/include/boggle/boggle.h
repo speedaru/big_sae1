@@ -9,5 +9,6 @@
 #include "boggle/validator.h"
 #include "boggle/solver.h"
 #include "boggle/score.h"
+#include "boggle/author.h"
 
 #endif /* BGL_H */

@@ -120,6 +120,44 @@ static void test_score_words_empty_list_is_zero(void) {
     bgl_vec_destroy(&words);
 }
 
+/* --- bgl_score_cstr / bgl_score_cstrs: plain strings, standard policy ----- */
+
+static void test_score_cstr_follows_length_table(void) {
+    CHECK(bgl_score_cstr("") == 0);
+    CHECK(bgl_score_cstr("AB") == 0);
+    CHECK(bgl_score_cstr("OUI") == 1);
+    CHECK(bgl_score_cstr("VIRE") == 1);
+    CHECK(bgl_score_cstr("VIRES") == 2);
+    CHECK(bgl_score_cstr("VIRERA") == 3);
+    CHECK(bgl_score_cstr("VIRERAI") == 5);
+    CHECK(bgl_score_cstr("VIRERAIS") == 11);
+}
+
+static void test_score_cstr_clamps_longer_words_at_max_table_entry(void) {
+    CHECK(bgl_score_cstr("ABCDEFGHIJKLMNOP") == 11);
+}
+
+static void test_score_cstr_null_is_zero(void) {
+    CHECK(bgl_score_cstr(NULL) == 0);
+}
+
+/* the subject's example: score OUI VIE -> 2 */
+static void test_score_cstrs_matches_subject_example(void) {
+    const char* words[] = { "OUI", "VIE" };
+    CHECK(bgl_score_cstrs(words, 2) == 2);
+}
+
+static void test_score_cstrs_sums_every_word(void) {
+    const char* words[] = { "OUI", "VIRERA", "VIRERAIS" };
+    CHECK(bgl_score_cstrs(words, 3) == 1 + 3 + 11);
+}
+
+static void test_score_cstrs_empty_or_null_list_is_zero(void) {
+    const char* words[] = { "OUI" };
+    CHECK(bgl_score_cstrs(words, 0) == 0);
+    CHECK(bgl_score_cstrs(NULL, 3) == 0);
+}
+
 static void test_memory_leaks(size_t previousBytes) {
     CHECK(bgl_alloc_bytes_allocated() == previousBytes);
 }
@@ -136,6 +174,12 @@ int main(void) {
     test_weighted_score_below_min_length_is_zero_regardless_of_weight();
     test_score_words_sums_every_word();
     test_score_words_empty_list_is_zero();
+    test_score_cstr_follows_length_table();
+    test_score_cstr_clamps_longer_words_at_max_table_entry();
+    test_score_cstr_null_is_zero();
+    test_score_cstrs_matches_subject_example();
+    test_score_cstrs_sums_every_word();
+    test_score_cstrs_empty_or_null_list_is_zero();
     test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {

@@ -40,6 +40,7 @@ set(BOGGLE_LIB_SOURCES
     src/vector.c
     src/grid_parser.c
     src/io.c
+    src/author.c
 )
 
 set(BOGGLE_LIB_HEADERS
@@ -57,6 +58,7 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/random.h
     include/boggle/vector.h
     include/boggle/grid_parser.h
+    include/boggle/author.h
     src/trie.h
 )
 
@@ -171,6 +173,12 @@ target_compile_definitions(test_score PRIVATE
 )
 add_test(NAME score COMMAND test_score)
 
+add_executable(test_author
+    tests/test_author.c
+)
+target_link_libraries(test_author PRIVATE boggle)
+add_test(NAME author COMMAND test_author)
+
 add_executable(test_vector
     tests/test_vector.c
 )
@@ -229,7 +237,7 @@ endif()
 
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_vector test_args test_grid_parser ${BOGGLE_SAE_APP_TARGETS})
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_author test_vector test_args test_grid_parser ${BOGGLE_SAE_APP_TARGETS})
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")

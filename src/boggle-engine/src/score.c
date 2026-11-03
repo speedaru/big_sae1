@@ -1,10 +1,16 @@
 #include <boggle/score.h>
 #include <boggle/grid.h>
 
-// score values for word length
-static const int s_standardTable[BGL_PATH_MAX_LENGTH] = { 0, 0, 1, 1, 2, 3, 5, 11 };
+#include <string.h>
 
-#define MAX_STD_SCORE_IDX (BGL_PATH_MAX_LENGTH - 1)
+// score values for word length
+#define BGL_SCORE_TABLE_SIZE 8
+static const int s_standardTable[BGL_SCORE_TABLE_SIZE] = { 0, 0, 1, 1, 2, 3, 5, 11 };
+
+#define BGL_SCORE_MAX_IDX (BGL_SCORE_TABLE_SIZE - 1)
+
+// standard policy points for a word of the given length
+static int score_standard_for_length(size_t length);
 
 static int score_compute_standard(const BglFoundWord* word);
 static int score_compute_weighted(const BglFoundWord* word);
@@ -46,18 +52,42 @@ int bgl_score_words(const BglScorePolicy* policy, const BglVector* words) {
     return score;
 }
 
-static int score_compute_standard(const BglFoundWord* word) {
-    const size_t wordLen = word->path.length;
-    if (wordLen == 0) {
+int bgl_score_cstr(const char* word) {
+    if (word == NULL) {
         return 0;
     }
-    
-    size_t wordIdx = wordLen - 1;
-    if (wordIdx > MAX_STD_SCORE_IDX) {
-        wordIdx = MAX_STD_SCORE_IDX;
+
+    return score_standard_for_length(strlen(word));
+}
+
+int bgl_score_cstrs(const char** words, int count) {
+    if (words == NULL) {
+        return 0;
     }
 
-    return s_standardTable[wordIdx];
+    int score = 0;
+    for (int i = 0; i < count; i++) {
+        score += bgl_score_cstr(words[i]);
+    }
+
+    return score;
+}
+
+static int score_standard_for_length(size_t length) {
+    if (length == 0) {
+        return 0;
+    }
+
+    size_t idx = length - 1;
+    if (idx > BGL_SCORE_MAX_IDX) {
+        idx = BGL_SCORE_MAX_IDX;
+    }
+
+    return s_standardTable[idx];
+}
+
+static int score_compute_standard(const BglFoundWord* word) {
+    return score_standard_for_length(word->path.length);
 }
 
 static int score_compute_weighted(const BglFoundWord* word) {
