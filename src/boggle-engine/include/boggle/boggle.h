@@ -10,6 +10,8 @@
 #include "boggle/solver.h"
 #include "boggle/score.h"
 #include "boggle/author.h"
+#include "boggle/app.h"
+#include "boggle/parse.h"
 #include "boggle/frequency.h"
 #include "boggle/exit_codes.h"
 

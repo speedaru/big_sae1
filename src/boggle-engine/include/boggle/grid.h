@@ -35,6 +35,11 @@ BGL_API void bgl_grid_destroy(BglGrid* grid);
 
 BGL_API void bgl_grid_print(BglGrid* grid);
 
+// prints all cells
+BGL_API void bgl_grid_print_line(const BglGrid* grid);
+
+BGL_API BglGrid* bgl_grid_from_cells(int rows, int cols, const char** cells, size_t cell_count);
+
 /** returns true on success */
 BGL_API bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFreq* frequencies, size_t frequency_count);
 

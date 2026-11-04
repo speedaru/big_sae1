@@ -1,5 +1,6 @@
 #include <boggle/grid.h>
 #include <ctype.h>
+#include <stdio.h>
 #include <string.h>
 
 #include <boggle/log.h>
@@ -49,6 +50,37 @@ void bgl_grid_print(BglGrid* grid) {
         }
         bgl_log_raw("\n");
     }
+}
+
+void bgl_grid_print_line(const BglGrid* grid) {
+    size_t cellCount = (size_t)grid->rows * grid->cols;
+    for (size_t i = 0; i < cellCount; i++) {
+        const char* fmt = i == 0 ? "%s" : " %s";
+        printf(fmt, grid->cells[i].letters);
+    }
+    printf("\n");
+}
+
+BglGrid* bgl_grid_from_cells(int rows, int cols, const char** cells, size_t cell_count) {
+    if (rows < 1 || cols < 1 || cell_count != (size_t)rows * cols) {
+        BGL_LOG_E("expected %d x %d cells but got %zu", rows, cols, cell_count);
+        return NULL;
+    }
+
+    BglGrid* grid = bgl_grid_create(rows, cols);
+    if (!grid) {
+        return NULL;
+    }
+
+    for (size_t i = 0; i < cell_count; i++) {
+        if (!bgl_grid_set(grid, (int)(i / cols), (int)(i % cols), cells[i])) {
+            BGL_LOG_E("invalid cell '%s' at index %zu", cells[i], i);
+            bgl_grid_destroy(grid);
+            return NULL;
+        }
+    }
+
+    return grid;
 }
 
 bool bgl_grid_generate_random(BglGrid* grid, const BglLetterFreq* frequencies, size_t frequency_count) {

@@ -41,6 +41,8 @@ set(BOGGLE_LIB_SOURCES
     src/grid_parser.c
     src/io.c
     src/author.c
+    src/app.c
+    src/parse.c
     src/frequency.c
 )
 
@@ -60,6 +62,8 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/vector.h
     include/boggle/grid_parser.h
     include/boggle/author.h
+    include/boggle/app.h
+    include/boggle/parse.h
     include/boggle/word.h
     include/boggle/frequency.h
     include/boggle/exit_codes.h
@@ -193,6 +197,12 @@ target_compile_definitions(test_frequency PRIVATE
 )
 add_test(NAME frequency COMMAND test_frequency)
 
+add_executable(test_parse
+    tests/test_parse.c
+)
+target_link_libraries(test_parse PRIVATE boggle)
+add_test(NAME parse COMMAND test_parse)
+
 add_executable(test_vector
     tests/test_vector.c
 )
@@ -251,7 +261,7 @@ endif()
 
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_author test_frequency test_vector test_args test_grid_parser ${BOGGLE_SAE_APP_TARGETS})
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_author test_frequency test_parse test_vector test_args test_grid_parser ${BOGGLE_SAE_APP_TARGETS})
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")

@@ -194,6 +194,29 @@ static void test_generate_random_can_draw_pairs(void) {
     bgl_grid_destroy(grid);
 }
 
+static void test_from_cells(void) {
+    const char* cells[] = { "g", "a", "QU", "e", "r", "u" };
+
+    BglGrid* grid = bgl_grid_from_cells(2, 3, cells, 6);
+    CHECK(grid != NULL);
+    if (grid) {
+        CHECK(grid->rows == 2 && grid->cols == 3);
+        CHECK(cell_is(grid, 0, 0, "G"));
+        CHECK(cell_is(grid, 0, 2, "QU"));
+        CHECK(cell_is(grid, 1, 0, "E"));
+        CHECK(cell_is(grid, 1, 2, "U"));
+        bgl_grid_destroy(grid);
+    }
+
+    // wrong number of cells
+    CHECK(bgl_grid_from_cells(2, 3, cells, 5) == NULL);
+    CHECK(bgl_grid_from_cells(2, 2, cells, 6) == NULL);
+    CHECK(bgl_grid_from_cells(0, 3, cells, 0) == NULL);
+
+    const char* invalid[] = { "A", "BCD" };
+    CHECK(bgl_grid_from_cells(1, 2, invalid, 2) == NULL);
+}
+
 static void test_memory_leaks(size_t previousBytes) {
     // if allocated bytes differ it means something is leaking memory
     CHECK(bgl_alloc_bytes_allocated() == previousBytes);
@@ -211,6 +234,7 @@ int main(void) {
     test_generate_random_uses_only_given_letters();
     test_set_accepts_pairs_and_rejects_invalid_cells();
     test_generate_random_can_draw_pairs();
+    test_from_cells();
     test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {
