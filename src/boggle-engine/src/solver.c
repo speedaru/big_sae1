@@ -1,5 +1,6 @@
 #include <boggle/solver.h>
 #include <string.h>
+#include <stdio.h>
 
 #include <boggle/alloc.h>
 #include <boggle/log.h>
@@ -8,7 +9,6 @@
 
 #define WORD_LIST_INITIAL_CAPACITY 16
 
-// grid/wordList never change so they're bundled here
 typedef struct {
     const BglGrid* grid;
     BglVector* wordList;
@@ -19,12 +19,11 @@ static void found_word_add_cell(BglFoundWord* word, BglPos pos, const BglLetter*
 static bool path_contains_pos(const BglPath* path, BglPos pos);
 
 /**
- * @brief tries to use the cell at pos (1 or 2 letters) as the next letters following node.
+ * @brief tries to use the cell at pos as the next letters
  * on success, fills outPrefix with prefix extended by pos's cell, pushes
  * the completed word to ctx->wordList if it's a full word, and returns the
  * trie node reached.
- * @return the trie node reached, or NULL if pos's letters aren't a valid next
- * step from node (outPrefix is left untouched in that case)
+ * @return the trie node reached, or NULL if pos's letter isn't a valid prefix (outPrefix untouched)
  */
 static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos pos, const BglTrieNode* node, const BglFoundWord* prefix, BglFoundWord* outPrefix);
 
@@ -41,7 +40,7 @@ BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
     const BglTrie* trie = bgl_dict_get_trie(dict);
     BglSolveContext ctx = { .grid = grid, .wordList = &wordList };
 
-    // iterate over the grid, each cell as a potential starting letter
+    // iterate over the grid and check if each cell for a word
     for (int row = 0; row < grid->rows; row++) {
         for (int col = 0; col < grid->cols; col++) {
             BglPos pos = { row, col };
@@ -57,7 +56,6 @@ BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
 
 
 static void found_word_add_cell(BglFoundWord* word, BglPos pos, const BglLetter* cell) {
-    // word is zero initialized so strcat keeps it null terminated
     strcat(word->word, cell->letters);
     word->path.positions[word->path.length] = pos;
     word->path.length++;
@@ -78,7 +76,7 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
         return NULL;
     }
 
-    // walk the trie one letter at a time, every letter of the cell must form a valid prefix
+    // get trie node for letter in cell pos
     const BglTrieNode* child = node;
     for (const char* it = cell->letters; *it; it++) {
         int letterIdx = bgl_trie_calc_letter_idx(*it);
@@ -100,7 +98,7 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
 
     // check if current cell forms a word
     if (child->is_word) {
-        // add current word to word list since it's a complete word
+        // add current word to word list
         bgl_vec_push_back(ctx->wordList, outPrefix);
         BglFoundWord* slot = bgl_vec_back(ctx->wordList);
         if (!slot) {
@@ -108,6 +106,9 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
         } else {
             slot->weight = child->weight;
         }
+
+        // print word
+        printf("mot trouve : %s\n", slot->word);
     }
 
     return child;
@@ -120,17 +121,15 @@ static void solve_words(const BglSolveContext* ctx, BglPos pos, const BglTrieNod
         return;
     }
 
-    // get neighbors
     BglPos neighbors[BGL_GRID_NEIGHBOR_COUNT];
     memset(neighbors, 0, sizeof(neighbors));
 
     const int neighborCount = bgl_grid_neighbors(ctx->grid, pos, neighbors);
     if (neighborCount <= 0) {
-        // no neighbors
         return;
     }
 
-    // recurse into every neighbor that isn't already part of this path
+    // recurse into every neighbor
     for (const BglPos* it = neighbors; it < neighbors + neighborCount; it++) {
         if (path_contains_pos(&extendedPrefix.path, *it)) {
             // skip cells that are already in path
