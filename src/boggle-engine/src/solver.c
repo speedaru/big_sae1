@@ -1,6 +1,6 @@
 #include <boggle/solver.h>
 #include <string.h>
-#include <stdio.h>
+#include <ctype.h>
 
 #include <boggle/alloc.h>
 #include <boggle/log.h>
@@ -77,19 +77,21 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
     }
 
     // get trie node for letter in cell pos
-    const BglTrieNode* child = node;
+    // node is the head of the sibling list to search in
+    const BglTrieNode* child = NULL;
+    const BglTrieNode* list = node;
     for (const char* it = cell->letters; *it; it++) {
-        int letterIdx = bgl_trie_calc_letter_idx(*it);
-        if (letterIdx < 0) {
-            // not a letter
-            return NULL;
-        }
-
-        child = child->children[letterIdx];
+        child = bgl_trie_find_sibling(list, (char)toupper((unsigned char)*it));
         if (!child) {
             // letters don't form a valid prefix
             return NULL;
         }
+        list = child->child;
+    }
+
+    if (!child) {
+        // cell has no letters
+        return NULL;
     }
 
     // cell forms a valid prefix so make a copy of previous prefix and add current cell
@@ -97,18 +99,16 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
     found_word_add_cell(outPrefix, pos, cell);
 
     // check if current cell forms a word
-    if (child->is_word) {
+    const BglTrieNode* terminator = bgl_trie_terminator(child);
+    if (terminator) {
         // add current word to word list
         bgl_vec_push_back(ctx->wordList, outPrefix);
         BglFoundWord* slot = bgl_vec_back(ctx->wordList);
         if (!slot) {
             BGL_LOG_E("failed to push back word in word list");
         } else {
-            slot->weight = child->weight;
+            slot->weight = terminator->weight;
         }
-
-        // print word
-        printf("mot trouve : %s\n", slot->word);
     }
 
     return child;
@@ -136,6 +136,6 @@ static void solve_words(const BglSolveContext* ctx, BglPos pos, const BglTrieNod
             continue;
         }
 
-        solve_words(ctx, *it, child, &extendedPrefix);
+        solve_words(ctx, *it, child->child, &extendedPrefix);
     }
 }

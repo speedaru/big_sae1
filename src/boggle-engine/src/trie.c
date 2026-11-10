@@ -148,6 +148,14 @@ double bgl_trie_word_weight_cstr(const BglTrie* trie, const char* word) {
 }
 
 
+const BglTrieNode* bgl_trie_find_sibling(const BglTrieNode* head, char letter) {
+    return trie_node_find((BglTrieNode*)head, letter, NULL);
+}
+
+const BglTrieNode* bgl_trie_terminator(const BglTrieNode* node) {
+    return node ? trie_node_terminator(node) : NULL;
+}
+
 static BglTrieNode* trie_node_create(char letter, double weight, BglTrieNode* next, BglTrieNode* child) {
     BglTrieNode* node = (BglTrieNode*)BGL_MALLOC(sizeof(BglTrieNode));
     if (!node) {

@@ -44,6 +44,10 @@ BGL_API bool bgl_trie_has_prefix_cstr(const BglTrie* trie, const char* prefix);
 BGL_API double bgl_trie_word_weight_str(const BglTrie* trie, const char* word, size_t len);
 BGL_API double bgl_trie_word_weight_cstr(const BglTrie* trie, const char* word);
 
+// internal helpers for solver.c, not part of the public API
+const BglTrieNode* bgl_trie_find_sibling(const BglTrieNode* head, char letter);
+const BglTrieNode* bgl_trie_terminator(const BglTrieNode* node);
+
 /**
  * @brief internal accessor for solver.c to walk the dictionary's trie directly. not part of the public API
  */
