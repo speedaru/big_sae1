@@ -89,6 +89,34 @@ bool bgl_read_file(const char* path, char** out_data, size_t* out_size) {
     return true;
 }
 
+bool bgl_write_file(const char* path, const void* data, size_t size) {
+    if (path == NULL || (data == NULL && size > 0)) {
+        BGL_LOG_E("path and data can't be NULL");
+        return false;
+    }
+
+    // "wb": binary mode so no newline translation happens on Windows
+    FILE* file = fopen(path, "wb");
+    if (file == NULL) {
+        BGL_LOG_E("failed to open '%s' for writing (%s)", path, strerror(errno));
+        return false;
+    }
+
+    bool ok = size == 0 || fwrite(data, 1, size, file) == size;
+    // fclose flushes, so it can fail too
+    if (fclose(file) != 0) {
+        ok = false;
+    }
+
+    if (!ok) {
+        BGL_LOG_E("failed to write '%s'", path);
+        return false;
+    }
+
+    BGL_LOG_T("wrote %zu bytes to '%s'", size, path);
+    return true;
+}
+
 bool bgl_file_exists(const char* path) {
     if (path == NULL) {
         return false;

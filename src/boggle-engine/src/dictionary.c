@@ -3,7 +3,9 @@
 
 #include <boggle/alloc.h>
 #include <boggle/log.h>
+#include <string.h>
 #include "trie.h"
+#include "lex.h"
 #include <boggle/file_parser.h>
 
 typedef struct BglDictionary {
@@ -13,6 +15,11 @@ typedef struct BglDictionary {
 
 static void on_word_parsed(const char* token, size_t tokenLen, double weight, void* userData);
 
+static bool path_is_lex(const char* path) {
+    const char ext[] = ".lex";
+    size_t len = strlen(path);
+    return len >= sizeof(ext) - 1 && memcmp(path + len - (sizeof(ext) - 1), ext, sizeof(ext) - 1) == 0;
+}
 
 BglDictionary* bgl_dict_load(const char* path) {
     BglDictionary* dic = (BglDictionary*)BGL_MALLOC(sizeof(BglDictionary));
@@ -27,13 +34,21 @@ BglDictionary* bgl_dict_load(const char* path) {
     };
     bgl_trie_create(&dic->trie);
 
-    if (!bgl_file_parser_parse_file(path, on_word_parsed, dic)) {
+    bool loaded = path_is_lex(path)
+        ? bgl_lex_load(&dic->trie, path)
+        : bgl_file_parser_parse_file(path, on_word_parsed, dic);
+    if (!loaded) {
         bgl_dict_destroy(dic);
         return NULL;
     }
 
     BGL_LOG_T("initialized and loaded bgl dictionary");
     return dic;
+}
+
+bool bgl_dict_save(const BglDictionary* this, const char* path) {
+    assert(this);
+    return bgl_lex_save(&this->trie, path);
 }
 
 void bgl_dict_destroy(BglDictionary* this) {

@@ -22,7 +22,7 @@ static BglTrieNode* trie_node_find(BglTrieNode* root, char letter, BglTrieNode**
 // walks the letters (without the terminator) and returns the node of the last letter, NULL if not found
 static BglTrieNode* trie_walk(BglTrieNode* root, const char* letters, size_t len);
 
-// returns the '\0' terminator if node forms a word, otherwise returns NULL
+// returns the null terminator if node forms a word, otherwise returns NULL
 static BglTrieNode* trie_node_terminator(const BglTrieNode* node) {
     return trie_node_find(node->child, '\0', NULL);
 }

@@ -32,6 +32,7 @@ set(BOGGLE_LIB_SOURCES
     src/solver.c
     src/scoring.c
     src/trie.c
+    src/lex.c
     src/log.c
     src/alloc.c
     src/tokenizer.c
@@ -68,6 +69,7 @@ set(BOGGLE_LIB_HEADERS
     include/boggle/frequency.h
     include/boggle/exit_codes.h
     src/trie.h
+    src/lex.h
 )
 
 # --- boggle: shared library ---------------------------------------------
@@ -135,6 +137,19 @@ target_include_directories(test_trie PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(test_trie PRIVATE boggle)
 
 add_test(NAME trie COMMAND test_trie)
+
+add_executable(test_lex
+    tests/test_lex.c
+)
+
+target_include_directories(test_lex PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(test_lex PRIVATE boggle)
+target_compile_definitions(test_lex PRIVATE
+    BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
+)
+
+add_test(NAME lex COMMAND test_lex)
 
 # --- test_grid / test_dictionary: unit tests -----------------------------
 

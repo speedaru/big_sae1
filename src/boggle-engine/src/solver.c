@@ -77,7 +77,6 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
     }
 
     // get trie node for letter in cell pos
-    // node is the head of the sibling list to search in
     const BglTrieNode* child = NULL;
     const BglTrieNode* list = node;
     for (const char* it = cell->letters; *it; it++) {

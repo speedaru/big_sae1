@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include <boggle/export.h>
 #include <boggle/dictionary.h>
@@ -22,11 +23,17 @@ typedef struct {
 
 // on disk static trie
 typedef struct {
-    char pad;
+    uint32_t header_size;
+    uint32_t word_count;
+    uint32_t cell_count;
+    uint32_t cell_size;
 } BglLexHeader;
 
 typedef struct {
-    char pad;
+    int32_t child;
+    int32_t sibling;
+    double weight;
+    char elem;
 } BglLexCell;
 
 BGL_API void bgl_trie_create(BglTrie* trie);
