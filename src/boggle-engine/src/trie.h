@@ -4,20 +4,15 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "boggle/export.h"
-#include "boggle/dictionary.h"
+#include <boggle/export.h>
+#include <boggle/dictionary.h>
 
-/**
- * private implementation for BglDictionary (check include/boggle/dictionary.h)
- * not part of the public api
- */
-
-#define BGL_TRIE_ALPHABET_SIZE 26
-
+// in memory trie
 typedef struct BglTrieNode {
-    struct BglTrieNode* children[BGL_TRIE_ALPHABET_SIZE];
-    bool is_word;
+    struct BglTrieNode* next;
+    struct BglTrieNode* child;
     double weight;
+    char letter; // uppercase
 } BglTrieNode;
 
 typedef struct {
@@ -25,10 +20,14 @@ typedef struct {
     size_t word_count;
 } BglTrie;
 
-/**
- * @brief calculate letter index in alphabet, a -> 0 z -> 26
- */
-int bgl_trie_calc_letter_idx(char letter);
+// on disk static trie
+typedef struct {
+    char pad;
+} BglLexHeader;
+
+typedef struct {
+    char pad;
+} BglLexCell;
 
 BGL_API void bgl_trie_create(BglTrie* trie);
 BGL_API void bgl_trie_destroy(BglTrie* trie);
