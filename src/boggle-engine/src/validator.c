@@ -28,6 +28,15 @@ bool bgl_validate_word(const BglGrid* grid, const BglDictionary* dict, const cha
         return false;
     }
 
+    return bgl_grid_find_word(grid, word, out_path);
+}
+
+bool bgl_grid_find_word(const BglGrid* grid, const char* word, BglPath* out_path) {
+    if (!grid || !word) {
+        BGL_LOG_E("can't find word because grid or word were null");
+        return false;
+    }
+
     size_t wordLen = strlen(word);
     if (wordLen == 0 || wordLen > BGL_WORD_MAX_LEN) {
         BGL_LOG_W("word '%s' has length %zu, which can't fit in a path (max %d)", word, wordLen, BGL_WORD_MAX_LEN);
