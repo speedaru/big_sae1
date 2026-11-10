@@ -24,15 +24,13 @@ bool bgl_read_file(const char* path, char** out_data, size_t* out_size) {
         return false;
     }
 
-    // "rb": binary mode so no newline translation happens on Windows
+    // binary mode for newline translation
     FILE* file = fopen(path, "rb");
     if (file == NULL) {
         BGL_LOG_E("failed to open '%s' (%s)", path, strerror(errno));
         return false;
     }
 
-    // read in chunks until EOF instead of fseek/ftell to learn the size first,
-    // fseek(SEEK_END) isn't guaranteed to work on binary streams
     size_t capacity = READ_INITIAL_CAPACITY;
     size_t size = 0;
     char* buffer = (char*)BGL_MALLOC(capacity);
@@ -45,7 +43,7 @@ bool bgl_read_file(const char* path, char** out_data, size_t* out_size) {
     while (true) {
         if (size == capacity) {
             if (capacity > SIZE_MAX / 2) {
-                BGL_LOG_E("'%s' is too large to read", path);
+                BGL_LOG_E("'%s' is too large", path);
                 BGL_FREE(buffer);
                 fclose(file);
                 return false;
@@ -66,7 +64,7 @@ bool bgl_read_file(const char* path, char** out_data, size_t* out_size) {
 
         size_t count = fread(buffer + size, 1, capacity - size, file);
         if (count == 0) {
-            break; // EOF or read error, ferror tells which
+            break; // EOF or read error
         }
         size += count;
     }
@@ -95,7 +93,7 @@ bool bgl_write_file(const char* path, const void* data, size_t size) {
         return false;
     }
 
-    // "wb": binary mode so no newline translation happens on Windows
+    // binary mode for newline translation
     FILE* file = fopen(path, "wb");
     if (file == NULL) {
         BGL_LOG_E("failed to open '%s' for writing (%s)", path, strerror(errno));
@@ -103,7 +101,6 @@ bool bgl_write_file(const char* path, const void* data, size_t size) {
     }
 
     bool ok = size == 0 || fwrite(data, 1, size, file) == size;
-    // fclose flushes, so it can fail too
     if (fclose(file) != 0) {
         ok = false;
     }
@@ -127,8 +124,6 @@ bool bgl_file_exists(const char* path) {
         return false;
     }
 
-    // fopen can succeed on a directory on Linux, but reading from it fails,
-    // which tells it apart from a regular file
     char probe;
     size_t count = fread(&probe, 1, 1, file);
     (void)count;

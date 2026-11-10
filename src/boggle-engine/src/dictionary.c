@@ -16,9 +16,14 @@ typedef struct BglDictionary {
 static void on_word_parsed(const char* token, size_t tokenLen, double weight, void* userData);
 
 static bool path_is_lex(const char* path) {
-    const char ext[] = ".lex";
     size_t len = strlen(path);
-    return len >= sizeof(ext) - 1 && memcmp(path + len - (sizeof(ext) - 1), ext, sizeof(ext) - 1) == 0;
+    const size_t ext_len = 4; // .lex
+    
+    if (len < ext_len) {
+        return false;
+    }
+    
+    return !strcmp(path + len - ext_len, ".lex");
 }
 
 BglDictionary* bgl_dict_load(const char* path) {
@@ -34,9 +39,14 @@ BglDictionary* bgl_dict_load(const char* path) {
     };
     bgl_trie_create(&dic->trie);
 
-    bool loaded = path_is_lex(path)
-        ? bgl_lex_load(&dic->trie, path)
-        : bgl_file_parser_parse_file(path, on_word_parsed, dic);
+    bool loaded;
+    if (path_is_lex(path)) {
+        loaded = bgl_lex_load(&dic->trie, path);
+    }
+    else {
+        loaded = bgl_file_parser_parse_file(path, on_word_parsed, dic);
+    }
+
     if (!loaded) {
         bgl_dict_destroy(dic);
         return NULL;

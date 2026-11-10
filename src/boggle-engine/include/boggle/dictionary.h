@@ -9,16 +9,10 @@
 // opaque handle
 typedef struct BglDictionary BglDictionary;
 
-/**
- * @brief loads a raw .txt dictionary, or a binary one if path ends with ".lex"
- * path can't be hanging
- */
+// loads a .txt or .lex dictionary
 BGL_API BglDictionary* bgl_dict_load(const char* path);
 
-/**
- * @brief writes the dictionary as a binary .lex file
- * @return true on success
- */
+// writes the dictionary as a .lex file
 BGL_API bool bgl_dict_save(const BglDictionary* this, const char* path);
 
 BGL_API void bgl_dict_destroy(BglDictionary* this);
