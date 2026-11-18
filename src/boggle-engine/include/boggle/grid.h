@@ -8,7 +8,7 @@
 #include <boggle/word.h>
 
 #define BGL_GRID_NEIGHBOR_COUNT 8
-#define BGL_PATH_MAX_LENGTH 8
+#define BGL_PATH_MAX_LENGTH 32
 #define BGL_WORD_MAX_LEN (BGL_PATH_MAX_LENGTH * BGL_LETTER_MAX_LEN)
 
 typedef struct {
