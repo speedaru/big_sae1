@@ -7,15 +7,15 @@
 #include "boggle/export.h"
 
 /**
- * @brief called once per successfully parsed "TOKEN WEIGHT" line
+ * @brief called once per parsed line, weight is 1 if the line has no numeric weight
  * @param token not null-terminated, tokenLen chars long
  */
 typedef void (*BglFileParserCallback)(const char* token, size_t tokenLen, double weight, void* userData);
 
 /**
- * @brief parses a file made of "TOKEN WEIGHT" lines, one pair per line
- * blank lines and lines starting with # are skipped, invoking callback once per
- * successfully parsed line.
+ * @brief parses a file made of "TOKEN [WEIGHT or comment]" lines
+ * blank lines and lines starting with # or a space are skipped, invoking callback once per
+ * parsed line.
  *
  * @return false if the file couldn't be read
  */

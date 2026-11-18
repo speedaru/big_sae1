@@ -8,6 +8,9 @@
 #include <boggle/io.h>
 #include <boggle/tokenizer.h>
 
+#define DEFAULT_WEIGHT 1.0
+
+// parses a weight, returns the default weight if the token is not a number
 static double bgl_strtof(const char* start, const char* end);
 
 
@@ -33,16 +36,20 @@ bool bgl_file_parser_parse_file(const char* path, BglFileParserCallback callback
             lineLen--;
         }
 
-        // skip empty lines and lines starting with #
-        if (lineLen == 0 || line.start[0] == '#') {
+        // skip empty lines, comments and lines starting with a space
+        if (lineLen == 0 || line.start[0] == '#' || line.start[0] == ' ') {
             continue;
         }
 
         bgl_tokenizer_swap(lineTokenizer, line.start, lineLen);
-        if (bgl_tokenizer_next(lineTokenizer, &token) && bgl_tokenizer_next(lineTokenizer, &weight)) {
-            // successfuly got token and double
+        if (bgl_tokenizer_next(lineTokenizer, &token)) {
             assert(token.end >= token.start);
-            double fweight = bgl_strtof(weight.start, weight.end);
+
+            // the weight is optional, anything after the word that is not a number is a comment
+            double fweight = DEFAULT_WEIGHT;
+            if (bgl_tokenizer_next(lineTokenizer, &weight)) {
+                fweight = bgl_strtof(weight.start, weight.end);
+            }
             callback(token.start, token.end - token.start, fweight, userData);
         }
     }
@@ -61,12 +68,16 @@ bool bgl_file_parser_parse_file(const char* path, BglFileParserCallback callback
 static double bgl_strtof(const char* start, const char* end) {
     assert(end >= start);
 
-    char buff[16];
+    char buff[32];
     size_t len = (size_t)(end - start);
-    assert(sizeof(buff) > len);
+    if (len == 0 || len >= sizeof(buff)) {
+        return DEFAULT_WEIGHT;
+    }
 
     memcpy(buff, start, len);
     buff[len] = '\0';
 
-    return strtof(buff, NULL);
+    char* parsedEnd;
+    double value = strtod(buff, &parsedEnd);
+    return parsedEnd == buff + len ? value : DEFAULT_WEIGHT;
 }
