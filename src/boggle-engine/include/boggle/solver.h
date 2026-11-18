@@ -15,7 +15,7 @@ typedef struct {
     BglPath path;
 } BglFoundWord;
 
-// finds every word in dict reachable by a valid path on grid
-BGL_API BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict);
+// finds every word of at least min_length letters in dict reachable by a valid path on grid, each word once
+BGL_API BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict, size_t min_length);
 
 #endif /* BGL_SOLVER_H */

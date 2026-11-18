@@ -78,7 +78,7 @@ static void test_solve_finds_every_spec_example_word(void) {
     BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
     CHECK(dict != NULL);
 
-    BglVector found = bgl_solve(grid, dict);
+    BglVector found = bgl_solve(grid, dict, 1);
     CHECK(bgl_vec_valid(&found));
 
     const char* expected[] = {
@@ -102,7 +102,7 @@ static void test_solve_excludes_unreachable_and_invalid_words(void) {
     BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
     CHECK(dict != NULL);
 
-    BglVector found = bgl_solve(grid, dict);
+    BglVector found = bgl_solve(grid, dict, 1);
     CHECK(bgl_vec_valid(&found));
 
     CHECK(!found_words_contains(&found, "siens"));
@@ -128,7 +128,7 @@ static void test_solve_on_grid_with_no_matches_returns_empty_list(void) {
     BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
     CHECK(dict != NULL);
 
-    BglVector found = bgl_solve(grid, dict);
+    BglVector found = bgl_solve(grid, dict, 1);
     CHECK(bgl_vec_valid(&found));
     CHECK(found.size == 0);
 
@@ -148,7 +148,7 @@ static void test_solve_with_qu_cell(void) {
     BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
     CHECK(dict != NULL);
 
-    BglVector found = bgl_solve(grid, dict);
+    BglVector found = bgl_solve(grid, dict, 1);
     CHECK(bgl_vec_valid(&found));
 
     CHECK(found_words_contains(&found, "quai"));

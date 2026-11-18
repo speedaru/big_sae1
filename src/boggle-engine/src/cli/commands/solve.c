@@ -25,7 +25,7 @@ int cli_cmd_solve(const CliArgs* args) {
 
     const BglScorePolicy* policy = bgl_score_policy(policyData.policy);
 
-    BglVector words = bgl_solve(grid, dict);
+    BglVector words = bgl_solve(grid, dict, 1);
     if (!bgl_vec_valid(&words)) {
         goto cleanup2;
     }

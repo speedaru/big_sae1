@@ -117,7 +117,7 @@ static int play_guess_loop(BglGrid* grid, BglDictionary* dict, const BglScorePol
 }
 
 static void play_reveal(BglGrid* grid, BglDictionary* dict, const BglScorePolicy* policy, const BglVector* guessed, int playerScore) {
-    BglVector allWords = bgl_solve(grid, dict);
+    BglVector allWords = bgl_solve(grid, dict, 1);
     if (!bgl_vec_valid(&allWords)) {
         BGL_LOG_E("failed to solve grid");
         return;

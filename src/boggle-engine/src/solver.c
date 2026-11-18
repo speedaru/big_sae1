@@ -12,11 +12,14 @@
 typedef struct {
     const BglGrid* grid;
     BglVector* wordList;
+    size_t minLength;
 } BglSolveContext;
 
 static void found_word_add_cell(BglFoundWord* word, BglPos pos, const BglLetter* cell);
 
 static bool path_contains_pos(const BglPath* path, BglPos pos);
+
+static bool word_list_contains(const BglVector* wordList, const char* word);
 
 /**
  * @brief tries to use the cell at pos as the next letters
@@ -30,7 +33,7 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
 static void solve_words(const BglSolveContext* ctx, BglPos pos, const BglTrieNode* node, const BglFoundWord* prefix);
 
 
-BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
+BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict, size_t min_length) {
     BglVector wordList = bgl_vec_create(sizeof(BglFoundWord), WORD_LIST_INITIAL_CAPACITY);
     if (!bgl_vec_valid(&wordList)) {
         BGL_LOG_E("failed to create wordlist");
@@ -38,7 +41,7 @@ BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict) {
     }
 
     const BglTrie* trie = bgl_dict_get_trie(dict);
-    BglSolveContext ctx = { .grid = grid, .wordList = &wordList };
+    BglSolveContext ctx = { .grid = grid, .wordList = &wordList, .minLength = min_length };
 
     // iterate over the grid and check if each cell for a word
     for (int row = 0; row < grid->rows; row++) {
@@ -59,6 +62,15 @@ static void found_word_add_cell(BglFoundWord* word, BglPos pos, const BglLetter*
     strcat(word->word, cell->letters);
     word->path.positions[word->path.length] = pos;
     word->path.length++;
+}
+
+static bool word_list_contains(const BglVector* wordList, const char* word) {
+    for (const BglFoundWord* it = bgl_vec_begin(wordList); it < (const BglFoundWord*)bgl_vec_end(wordList); it++) {
+        if (strcmp(it->word, word) == 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 static bool path_contains_pos(const BglPath* path, BglPos pos) {
@@ -99,7 +111,8 @@ static const BglTrieNode* try_consume_cell(const BglSolveContext* ctx, BglPos po
 
     // check if current cell forms a word
     const BglTrieNode* terminator = bgl_trie_terminator(child);
-    if (terminator) {
+    // a word can be spelled by several paths, only keep the first one
+    if (terminator && strlen(outPrefix->word) >= ctx->minLength && !word_list_contains(ctx->wordList, outPrefix->word)) {
         // add current word to word list
         bgl_vec_push_back(ctx->wordList, outPrefix);
         BglFoundWord* slot = bgl_vec_back(ctx->wordList);
