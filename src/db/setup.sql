@@ -8,3 +8,4 @@ SET search_path TO boggle;
 \i schema/02_games.sql
 \i schema/03_indexes.sql
 \i schema/04_functions.sql
+\i schema/05_password_reset.sql
