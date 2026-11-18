@@ -11,3 +11,8 @@
 # sorties du Makefile (rendu L1)
 bin/
 obj/
+
+# L3 web server (PHP): dependencies and secrets
+src/web_server/vendor/
+src/web_server/config.php
+src/web_server/storage/
