@@ -1,6 +1,7 @@
 #include <boggle/score.h>
 #include <boggle/grid.h>
 
+#include <math.h>
 #include <string.h>
 
 // score values for word length
@@ -92,5 +93,5 @@ static int score_compute_standard(const BglFoundWord* word) {
 
 static int score_compute_weighted(const BglFoundWord* word) {
     int standardVal = score_compute_standard(word);
-    return standardVal * word->weight;
+    return (int)round(standardVal * word->weight);
 }

@@ -1,6 +1,6 @@
 #include <boggle/vector.h>
 #include <assert.h>
-#include <memory.h>
+#include <string.h>
 
 #include <boggle/alloc.h>
 #include <boggle/log.h>

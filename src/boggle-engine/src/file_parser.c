@@ -1,6 +1,6 @@
 #include <boggle/file_parser.h>
 #include <assert.h>
-#include <memory.h>
+#include <string.h>
 #include <stdlib.h>
 
 #include <boggle/alloc.h>
