@@ -1,0 +1,10 @@
+# Normalise line endings in the repository (LF), whatever the platform.
+* text=auto
+
+# Must stay LF in the working tree too (the Makefile and shell scripts break with CRLF on Linux).
+Makefile text eol=lf
+*.sh text eol=lf
+
+# Binary files.
+*.pdf binary
+*.lex binary
