@@ -87,7 +87,7 @@ static int score_standard_for_length(size_t length) {
 }
 
 static int score_compute_standard(const BglFoundWord* word) {
-    return score_standard_for_length(word->path.length);
+    return score_standard_for_length(strlen(word->word));
 }
 
 static int score_compute_weighted(const BglFoundWord* word) {
