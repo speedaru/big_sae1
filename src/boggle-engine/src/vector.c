@@ -7,6 +7,8 @@
 
 #define ASSERT_VEC_VALID(vec) assert(vec && vec->items && vec->capacity)
 
+#define VEC_NEXT(vec, it) ((char*)(it) + (vec)->itemSize)
+
 static bool vec_needs_grow(const BglVector* vec);
 
 /**
@@ -91,37 +93,51 @@ void* bgl_vec_end(const BglVector* vec) {
     return (char*)vec->items + vec->size * vec->itemSize;
 }
 
-void bgl_vec_push_back(BglVector* vec, void* item) {
+void* bgl_vec_find(const BglVector* vec, const void* target, BglVecEquals compare) {
+    ASSERT_VEC_VALID(vec);
+    const void* end = bgl_vec_end(vec);
+    for (void* it = bgl_vec_begin(vec); it < end; it = VEC_NEXT(vec, it)) {
+        if (compare(vec, target, it)) {
+            return it;
+        }
+    }
+    return NULL;
+}
+
+bool bgl_vec_cmp_bytes(const BglVector* vec, const void* target, const void* item) {
+    return !memcmp(target, item, vec->itemSize);
+}
+
+bool bgl_vec_push_back(BglVector* vec, void* item) {
     ASSERT_VEC_VALID(vec);
     if (vec_needs_grow(vec)) {
         if (!vec_grow(vec)) {
             // failed to grow
-            return;
+            return false;
         }
     }
 
     void* slot = (char*)vec->items + vec->size * vec->itemSize;
     memcpy(slot, item, vec->itemSize);
     vec->size++;
+    return true;
 }
 
-void bgl_vec_pop_back(BglVector* vec) { 
+bool bgl_vec_pop_back(BglVector* vec) { 
     ASSERT_VEC_VALID(vec);
     if (vec->size == 0) {
         BGL_LOG_W("trying to pop back vector but size is 0");
-        return;
+        return false;
     }
 
     vec->size--;
+    return true;
 }
 
 static bool vec_needs_grow(const BglVector* vec) {
     return vec->size >= vec->capacity;
 }
 
-/**
- * @return new pointer to items, NULL if failed to realloc
- */
 static void* vec_grow(BglVector* vec) {
     size_t newCapacity = vec->capacity * BGL_VEC_GROWTH_FACTOR;
 
