@@ -15,7 +15,7 @@ typedef struct {
 /* seeds the generator deterministically */
 BGL_API void bgl_random_seed(BglRandom* rng, uint64_t seed, uint64_t sequence);
 
-/* seeds the generator from a non-deterministic entropy source */
+/* seeds the generator from /dev/urandom, or from the clock and addresses when it is not available */
 BGL_API void bgl_random_seed_auto(BglRandom* rng);
 
 /* next uniformly distributed 32-bit value */

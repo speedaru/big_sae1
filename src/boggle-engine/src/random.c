@@ -1,6 +1,8 @@
 #include "boggle/random.h"
 
 #include <math.h>
+#include <stdbool.h>
+#include <stdio.h>
 #include <time.h>
 
 #include <boggle/alloc.h>
@@ -23,10 +25,43 @@ void bgl_random_seed(BglRandom* rng, uint64_t seed, uint64_t sequence) {
     bgl_random_next_u32(rng);
 }
 
+// fills out with bytes from the OS entropy source, returns false if there is none (Windows)
+static bool random_read_os_entropy(void* out, size_t size) {
+    FILE* file = fopen("/dev/urandom", "rb");
+    if (!file) {
+        return false;
+    }
+
+    size_t read = fread(out, 1, size, file);
+    fclose(file);
+    return read == size;
+}
+
+// weaker entropy: clock, time and addresses, plus a counter so two seeds in the same process differ
+static void random_fallback_entropy(uint64_t out[2]) {
+    static uint64_t counter = 0;
+    counter++;
+
+    uint64_t clock_entropy = (uint64_t)time(NULL);
+#ifdef TIME_UTC
+    struct timespec now;
+    if (timespec_get(&now, TIME_UTC)) {
+        clock_entropy ^= (uint64_t)now.tv_nsec << 32;
+    }
+#endif
+    clock_entropy ^= (uint64_t)clock();
+
+    uint64_t address_entropy = (uint64_t)(uintptr_t)&counter ^ (uint64_t)(uintptr_t)out;
+    out[0] = clock_entropy ^ (address_entropy * BGL_PCG_MULTIPLIER);
+    out[1] = address_entropy ^ (counter * BGL_PCG_MULTIPLIER);
+}
+
 void bgl_random_seed_auto(BglRandom* rng) {
-    uint64_t time_entropy = (uint64_t)time(NULL);
-    uint64_t address_entropy = (uint64_t)(uintptr_t)rng;
-    bgl_random_seed(rng, time_entropy ^ (address_entropy * BGL_PCG_MULTIPLIER), address_entropy);
+    uint64_t entropy[2];
+    if (!random_read_os_entropy(entropy, sizeof(entropy))) {
+        random_fallback_entropy(entropy);
+    }
+    bgl_random_seed(rng, entropy[0], entropy[1]);
 }
 
 uint32_t bgl_random_next_u32(BglRandom* rng) {

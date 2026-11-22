@@ -167,6 +167,12 @@ add_executable(test_author
 target_link_libraries(test_author PRIVATE boggle)
 add_test(NAME author COMMAND test_author)
 
+add_executable(test_random
+    tests/test_random.c
+)
+target_link_libraries(test_random PRIVATE boggle)
+add_test(NAME random COMMAND test_random)
+
 add_executable(test_frequency
     tests/test_frequency.c
 )
@@ -241,7 +247,7 @@ endif()
 
 # --- Warnings -----------------------------------------------------------
 
-foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_author test_frequency test_parse test_vector test_args test_grid_parser ${BOGGLE_SAE_APP_TARGETS})
+foreach(_boggle_target boggle boggle_cli test_trie test_grid test_dictionary test_validator test_solver test_score test_author test_random test_frequency test_parse test_vector test_args test_grid_parser ${BOGGLE_SAE_APP_TARGETS})
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${_boggle_target} PRIVATE -Wall -Wextra -Wpedantic)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
