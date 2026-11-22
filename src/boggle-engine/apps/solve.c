@@ -5,7 +5,14 @@
 #include <boggle/grid.h>
 #include <boggle/parse.h>
 #include <boggle/solver.h>
-#include <boggle/vector.h>
+
+// userData is a bool, true until the first word is printed
+static bool print_word(const BglFoundWord* word, void* userData) {
+    bool* first = userData;
+    printf(*first ? "%s" : " %s", word->word);
+    *first = false;
+    return true;
+}
 
 int main(int argc, const char** argv) {
     if (!bgl_app_begin(argc, argv)) {
@@ -30,14 +37,10 @@ int main(int argc, const char** argv) {
         return bgl_app_end(BGL_EXIT_FILE_ERROR);
     }
 
-    BglVector words = bgl_solve(grid, dict, (size_t)minLength);
+    bool first = true;
     BglExit res = BGL_EXIT_OK;
-    if (bgl_vec_valid(&words)) {
-        for (const BglFoundWord* it = bgl_vec_begin(&words); it < (const BglFoundWord*)bgl_vec_end(&words); it++) {
-            printf(it == bgl_vec_begin(&words) ? "%s" : " %s", it->word);
-        }
+    if (bgl_solve_for_each(grid, dict, (size_t)minLength, print_word, &first)) {
         printf("\n");
-        bgl_vec_destroy(&words);
     }
     else {
         res = BGL_EXIT_FILE_ERROR;
