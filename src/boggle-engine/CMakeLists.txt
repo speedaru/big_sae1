@@ -95,6 +95,11 @@ set_target_properties(boggle PROPERTIES
     OUTPUT_NAME "boggle"
 )
 
+# libm is a separate library on Unix (round() in scoring.c); the Makefile build passes -lm.
+if(UNIX)
+    target_link_libraries(boggle PRIVATE m)
+endif()
+
 # BGL_SHARED is PUBLIC so everything linking the DLL (CLI, tests) sees the
 # dllimport declarations; the SAE Makefile build doesn't define it (static build).
 target_compile_definitions(boggle
