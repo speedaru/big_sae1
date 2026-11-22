@@ -25,51 +25,11 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 # --- Sources & headers -------------------------------------------------------
 
-set(BOGGLE_LIB_SOURCES
-    src/grid.c
-    src/dictionary.c
-    src/validator.c
-    src/solver.c
-    src/scoring.c
-    src/trie.c
-    src/lex.c
-    src/log.c
-    src/alloc.c
-    src/tokenizer.c
-    src/random.c
-    src/file_parser.c
-    src/vector.c
-    src/grid_parser.c
-    src/io.c
-    src/author.c
-    src/app.c
-    src/parse.c
-    src/frequency.c
-)
-
-set(BOGGLE_LIB_HEADERS
-    include/boggle/boggle.h
-    include/boggle/export.h
-    include/boggle/grid.h
-    include/boggle/dictionary.h
-    include/boggle/validator.h
-    include/boggle/solver.h
-    include/boggle/score.h
-    include/boggle/log.h
-    include/boggle/alloc.h
-    include/boggle/io.h
-    include/boggle/tokenizer.h
-    include/boggle/random.h
-    include/boggle/vector.h
-    include/boggle/grid_parser.h
-    include/boggle/author.h
-    include/boggle/app.h
-    include/boggle/parse.h
-    include/boggle/word.h
-    include/boggle/frequency.h
-    include/boggle/exit_codes.h
-    src/trie.h
-    src/lex.h
+# Same file set as the SAE Makefile (src/*.c, not recursive): src/cli is the dev CLI, built below.
+file(GLOB BOGGLE_LIB_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c)
+file(GLOB BOGGLE_LIB_HEADERS CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/boggle/*.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/*.h
 )
 
 # --- boggle: shared library ---------------------------------------------
