@@ -14,7 +14,7 @@ L1 game engine of the Boggle SAE, written in C: grid generation, word validation
 ```
 apps/            one main() per SAE executable
 include/boggle/  public headers
-src/             library sources (flat: the Makefile uses wildcard src/*.c); trie.h and lex.h are internal
+src/             library sources (flat: the Makefile uses wildcard src/*.c); trie.h and lex.h are internal (the .lex byte format: docs/lex_format.md)
 src/cli/         dev CLI (CMake build only)
 tests/           unit tests (CMake / ctest) and fixtures
 Makefile         the professor's, unchanged
