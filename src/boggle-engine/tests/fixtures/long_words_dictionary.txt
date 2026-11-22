@@ -1,0 +1,4 @@
+# Dictionary fixture for the path length limit test (grid: 1 row of 40 'A'), see test_solver.c.
+# The first word has 32 letters (the maximum path length), the second one 33.
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
