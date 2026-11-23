@@ -14,7 +14,7 @@ L1 game engine of the Boggle SAE, written in C: grid generation, word validation
 ```
 apps/            one main() per SAE executable
 include/boggle/  public headers
-src/             library sources (flat: the Makefile uses wildcard src/*.c); trie.h and lex.h are internal (the .lex byte format: docs/lex_format.md)
+src/             library sources (flat: the Makefile uses wildcard src/*.c); trie.h and lex.h are internal (the .lex byte format: docs/l1/lex_format.md)
 src/cli/         dev CLI (CMake build only)
 tests/           unit tests (CMake / ctest) and fixtures
 Makefile         the professor's, unchanged
@@ -39,7 +39,7 @@ The SAE executables with the professor's Makefile (`python3 build_sae.py --help`
 python3 build_sae.py
 ```
 
-The Makefile build uses `gcc -Wall -Wextra -Werror -Iinclude -O2 -MMD` with no extra `-D`. It has only been run on Windows (MinGW) and, for the library alone, on an Ubuntu VM; see `docs/status.md`.
+The Makefile build uses `gcc -Wall -Wextra -Werror -Iinclude -O2 -MMD` with no extra `-D`. It has only been run on Windows (MinGW) and, for the library alone, on an Ubuntu VM; see `docs/l1/status.md`.
 
 ## The 6 executables
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Black-box checks of the 6 SAE executables against docs/module_l1/interfaceMoteur.pdf.
+# Black-box checks of the 6 SAE executables against docs/l1/subject/interfaceMoteur.pdf.
 # Usage: tests/sae_checks.sh [bin_dir]   (default: bin, built with the professor's Makefile)
 # Every executable runs in an empty temp directory, so stray files (logs...) are detected.
 # stdout, stderr and the exit code are checked for each case. Exit status: 0 if all checks pass.

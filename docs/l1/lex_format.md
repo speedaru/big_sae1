@@ -1,6 +1,6 @@
 # `.lex` dictionary format
 
-The `.lex` file is the binary dictionary of the L1 engine. `dictionnary_build` (and `bgl_dict_save`) writes it from a text dictionary; `dictionnary_lookup`, `solve` and `bgl_dict_load` read it. It stores a child-sibling tree of letters (a trie) as a flat array of cells, as in the professor's TP (`docs/module_l1/arbre_lex_pour_moteur/`), plus one extra field: the word weight (L1 bis).
+The `.lex` file is the binary dictionary of the L1 engine. `dictionnary_build` (and `bgl_dict_save`) writes it from a text dictionary; `dictionnary_lookup`, `solve` and `bgl_dict_load` read it. It stores a child-sibling tree of letters (a trie) as a flat array of cells, as in the professor's TP (`docs/l1/subject/arbre_lex_pour_moteur/`), plus one extra field: the word weight (L1 bis).
 
 The code is `src/lex.c` and `src/trie.h` (`BglLexHeader`, `BglLexCell`), both internal. This file is the reference for anything else that has to read or write a `.lex` (Java for the weighted dictionary, PHP).
 
