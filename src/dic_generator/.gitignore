@@ -39,3 +39,6 @@ build/
 .DS_Store
 ### IntelliJ output ###
 out/
+
+### Big corpora (downloaded, not committed) ###
+corpus/
