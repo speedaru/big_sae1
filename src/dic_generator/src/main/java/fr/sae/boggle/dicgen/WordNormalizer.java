@@ -3,8 +3,7 @@ package fr.sae.boggle.dicgen;
 import java.util.Map;
 
 public final class WordNormalizer {
-
-    // lowercase non-ASCII letter -> replacement (can be several letters), a-z are not listed
+    // weird letters to normal letters map
     private static final Map<Character, String> LETTER_REPLACEMENTS = Map.ofEntries(
             Map.entry('à', "A"), Map.entry('â', "A"), Map.entry('ä', "A"),
             Map.entry('ç', "C"),
@@ -17,8 +16,27 @@ public final class WordNormalizer {
     );
 
     // returns null if the word cannot be written with A-Z only
-    public String normalize(String rawWord) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+    public static String normalize(String rawWord) {
+        if (rawWord.isEmpty()) {
+            return null;
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        for (char ch : rawWord.toCharArray()) {
+            char lower = Character.toLowerCase(ch);
+
+            if ('a' <= lower && lower <= 'z') {
+                sb.append(Character.toUpperCase(lower));
+            }
+            else if (LETTER_REPLACEMENTS.containsKey(lower)) {
+                sb.append(LETTER_REPLACEMENTS.get(lower));
+            }
+            else {
+                return null; // non latin character
+            }
+        }
+
+        return sb.toString();
     }
 }
