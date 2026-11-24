@@ -1,4 +1,4 @@
-package fr.sae.boggle.dicgen;
+package fr.univ_eiffel.jdict;
 
 import org.junit.jupiter.api.Test;
 

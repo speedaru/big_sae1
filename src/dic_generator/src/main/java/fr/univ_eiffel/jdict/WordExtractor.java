@@ -1,4 +1,4 @@
-package fr.sae.boggle.dicgen;
+package fr.univ_eiffel.jdict;
 
 import java.util.ArrayList;
 import java.util.List;

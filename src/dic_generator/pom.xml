@@ -4,11 +4,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>fr.sae.boggle</groupId>
+    <groupId>fr.univ_eiffel</groupId>
     <artifactId>dic_generator</artifactId>
     <version>1.0-SNAPSHOT</version>
     <name>dic_generator</name>
-    <description>L1 bis: weighted dictionary generator (corpus of texts to dictionary for the L1 engine)</description>
+    <description>L1 bis: JDict, an offline dictionary built from a Wiktionary dump</description>
 
     <properties>
         <maven.compiler.release>27</maven.compiler.release>
@@ -17,6 +17,13 @@
     </properties>
 
     <dependencies>
+        <!-- BZip2CompressorInputStream, to read the Wiktionary dump -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-compress</artifactId>
+            <version>1.27.1</version>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -26,6 +33,7 @@
     </dependencies>
 
     <build>
+        <finalName>dic_generator</finalName>
         <plugins>
             <!-- runs the JUnit 5 tests with `mvn test` -->
             <plugin>
@@ -34,19 +42,19 @@
                 <version>3.5.2</version>
             </plugin>
 
-            <!-- `mvn package` gives target/dic_generator.jar, run with `java -jar` -->
+            <!-- `mvn package` gives target/dic_generator.jar with all the dependencies (fat jar) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.2</version>
-                <configuration>
-                    <finalName>dic_generator</finalName>
-                    <archive>
-                        <manifest>
-                            <mainClass>fr.sae.boggle.dicgen.Main</mainClass>
-                        </manifest>
-                    </archive>
-                </configuration>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
