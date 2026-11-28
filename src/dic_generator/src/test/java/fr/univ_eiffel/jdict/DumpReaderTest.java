@@ -79,6 +79,17 @@ class DumpReaderTest {
     }
 
     @Test
+    void readsAVeryLongText() throws XMLStreamException {
+        String line = "&lt;span style=&quot;font-size:20px;&quot;&gt;[[㲱]], [[氌]]&lt;/span&gt;\n\n";
+        List<WikiPage> pages = read("<mediawiki><page><title>long</title><ns>0</ns>"
+                + "<revision><text>" + line.repeat(20_000) + "</text></revision></page></mediawiki>");
+
+        assertEquals(1, pages.size());
+        assertEquals(40_000, pages.get(0).text().lines().count());
+        assertTrue(pages.get(0).text().startsWith("<span style=\"font-size:20px;\">"));
+    }
+
+    @Test
     void dumpWithoutPagesGivesNothing() throws XMLStreamException {
         assertEquals(0, read("<mediawiki><siteinfo><sitename>x</sitename></siteinfo></mediawiki>").size());
     }
