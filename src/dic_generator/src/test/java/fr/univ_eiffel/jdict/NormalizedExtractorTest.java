@@ -54,6 +54,23 @@ class NormalizedExtractorTest {
                 .build(new ByteArrayInputStream(xml.toString().getBytes(StandardCharsets.UTF_8)), definitions(), index());
     }
 
+    // each page is a title and its definitions
+    private void buildXml(String[]... pages) throws IOException, XMLStreamException {
+        StringBuilder xml = new StringBuilder("<mediawiki>");
+        for (String[] page : pages) {
+            xml.append("<page><title>").append(page[0]).append("</title><ns>0</ns><revision><text>")
+                    .append("== {{langue|fr}} ==\n=== {{S|nom|fr}} ===\n");
+            for (int i = 1; i < page.length; i++) {
+                xml.append("# ").append(page[i]).append("\n");
+            }
+            xml.append("</text></revision></page>");
+        }
+        xml.append("</mediawiki>");
+
+        new DictionaryMaker("fr", new FrenchWiktionaryParser(), new JsonEntryCodec())
+                .build(new ByteArrayInputStream(xml.toString().getBytes(StandardCharsets.UTF_8)), definitions(), index());
+    }
+
     private List<String> extract(Set<String> types) throws IOException {
         try (DictionaryReader reader = new DictionaryReader(definitions(), index(), new JsonEntryCodec())) {
             return List.copyOf(extractor.extract(reader, types));
@@ -86,6 +103,29 @@ class NormalizedExtractorTest {
         buildFrom("œuf:nom", "oeil:nom", "ouf:nom", "ocre:nom");
 
         assertEquals(List.of("OCRE", "OEIL", "OEUF", "OUF"), extract(Set.of()));
+    }
+
+    @Test
+    void dropsEntriesThatAreOnlyAbbreviations() throws IOException, XMLStreamException {
+        buildXml(new String[] {"PRM", "{{lexique|télécommunications|fr}} {{sigle|fr}} [[point]]."},
+                new String[] {"etc", "{{abréviation|fr}} Et cetera."},
+                new String[] {"chat", "Un animal."});
+
+        assertEquals(List.of("CHAT"), extract(Set.of()));
+    }
+
+    @Test
+    void keepsAnEntryThatHasAnotherMeaning() throws IOException, XMLStreamException {
+        buildXml(new String[] {"mat", "{{abréviation|fr}} Matin.", "Sans éclat."});
+
+        assertEquals(List.of("MAT"), extract(Set.of()));
+    }
+
+    @Test
+    void dropsTheTitlesWrittenInCapitals() throws IOException, XMLStreamException {
+        buildFrom("PRM:nom", "SNCF:nom", "Paris:nom propre", "chat:nom", "A:nom", "CD-ROM:nom");
+
+        assertEquals(List.of("A", "CHAT", "PARIS"), extract(Set.of()));
     }
 
     @Test

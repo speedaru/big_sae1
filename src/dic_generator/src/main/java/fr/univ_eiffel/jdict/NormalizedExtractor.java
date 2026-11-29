@@ -4,20 +4,30 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 
 // extract the sorted words in the dictionary for the game engine
 public final class NormalizedExtractor {
+    private final Predicate<String> isAbbreviation;
+
+    public NormalizedExtractor(Predicate<String> isAbbreviation) {
+        this.isAbbreviation = isAbbreviation;
+    }
+
+    public NormalizedExtractor() {
+        this(FrenchAbbreviations::isAbbreviation);
+    }
+
     public SortedSet<String> extract(DictionaryReader reader, Set<String> wordTypes) throws IOException {
         SortedSet<String> words = new TreeSet<>();
 
         for (int i = 0; i < reader.count(); i++) {
             DictionaryEntry entry = reader.get(i);
-            if (!hasOneOfTheTypes(entry, wordTypes)) {
+            if (!hasOneOfTheTypes(entry, wordTypes) || isAllCaps(entry.title()) || onlyAbbreviations(entry)) {
                 continue;
             }
 
@@ -27,6 +37,32 @@ public final class NormalizedExtractor {
             }
         }
         return words;
+    }
+
+    // PRM, SNCF: acronyms are written in capitals, but their definitions rarely say so
+    private static boolean isAllCaps(String title) {
+        int letters = 0;
+        for (int i = 0; i < title.length(); i++) {
+            char ch = title.charAt(i);
+            if (Character.isLowerCase(ch)) {
+                return false;
+            }
+            if (Character.isUpperCase(ch)) {
+                letters++;
+            }
+        }
+        return letters >= 2;
+    }
+
+    private boolean onlyAbbreviations(DictionaryEntry entry) {
+        for (var definitions : entry.definitions().values()) {
+            for (String definition : definitions) {
+                if (!isAbbreviation.test(definition)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static boolean hasOneOfTheTypes(DictionaryEntry entry, Set<String> wordTypes) {
@@ -66,10 +102,9 @@ public final class NormalizedExtractor {
         }
 
         Set<String> wordTypes = args.length == 2 ? parseTypes(args[1]) : Set.of();
-        Path definitionsFile = Path.of(args[0] + ".dict");
-        Path indexFile = Path.of(args[0] + ".index");
+        DictionaryName name = DictionaryName.parse(args[0]);
 
-        try (DictionaryReader reader = new DictionaryReader(definitionsFile, indexFile, new JsonEntryCodec())) {
+        try (DictionaryReader reader = DictionaryReader.open(name.definitionsFile(), name.indexFile())) {
             for (String word : new NormalizedExtractor().extract(reader, wordTypes)) {
                 out.print(word + "\n");
             }
