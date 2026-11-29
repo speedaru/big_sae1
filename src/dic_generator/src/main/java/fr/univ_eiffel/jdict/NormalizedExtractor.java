@@ -18,10 +18,6 @@ public final class NormalizedExtractor {
         this.isAbbreviation = isAbbreviation;
     }
 
-    public NormalizedExtractor() {
-        this(FrenchAbbreviations::isAbbreviation);
-    }
-
     public SortedSet<String> extract(DictionaryReader reader, Set<String> wordTypes) throws IOException {
         SortedSet<String> words = new TreeSet<>();
 
@@ -105,7 +101,10 @@ public final class NormalizedExtractor {
         DictionaryName name = DictionaryName.parse(args[0]);
 
         try (DictionaryReader reader = DictionaryReader.open(name.definitionsFile(), name.indexFile())) {
-            for (String word : new NormalizedExtractor().extract(reader, wordTypes)) {
+            String code = DefinitionsHeader.read(name.definitionsFile()).get("language");
+            Language language = Languages.find(code).orElseThrow(() -> new IOException("unsupported language: " + code));
+
+            for (String word : new NormalizedExtractor(language.isAbbreviation()).extract(reader, wordTypes)) {
                 out.print(word + "\n");
             }
             out.flush();

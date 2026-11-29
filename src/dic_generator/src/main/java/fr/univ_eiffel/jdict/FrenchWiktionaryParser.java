@@ -21,8 +21,8 @@ public final class FrenchWiktionaryParser implements DefinitionParser {
 
         for (String line : wikitext.lines().toList()) {
             if (line.startsWith("=")) {
-                int level = headingLevel(line);
-                String title = headingTitle(line);
+                int level = WikiHeading.level(line);
+                String title = WikiHeading.title(line);
 
                 if (level == 2) {
                     inFrench = title.equals(FRENCH_SECTION);
@@ -41,25 +41,6 @@ public final class FrenchWiktionaryParser implements DefinitionParser {
         }
 
         return definitions;
-    }
-
-    // number of = characters of a heading line
-    private static int headingLevel(String line) {
-        int level = 0;
-        while (level < line.length() && line.charAt(level) == '=') {
-            level++;
-        }
-        return level;
-    }
-
-    // "=== {{S|nom|fr}} ===" returns "{{S|nom|fr}}"
-    private static String headingTitle(String line) {
-        int start = headingLevel(line);
-        int end = line.length();
-        while (end > start && line.charAt(end - 1) == '=') {
-            end--;
-        }
-        return line.substring(start, end).trim();
     }
 
     // "{{S|nom|fr|num=1}}" returns "nom". null when it is not a french word type section

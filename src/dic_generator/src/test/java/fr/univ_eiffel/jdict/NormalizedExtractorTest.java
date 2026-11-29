@@ -22,7 +22,7 @@ class NormalizedExtractorTest {
     @TempDir
     Path dir;
 
-    private final NormalizedExtractor extractor = new NormalizedExtractor();
+    private final NormalizedExtractor extractor = new NormalizedExtractor(Languages.FRENCH.isAbbreviation());
 
     private Path definitions() {
         return dir.resolve("definitions.dict");

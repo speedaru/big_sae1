@@ -89,11 +89,8 @@ public final class DictionaryMaker {
         }
 
         String language = args[0];
-        DefinitionParser parser = switch (language) {
-            case "fr" -> new FrenchWiktionaryParser();
-            default -> null;
-        };
-        if (parser == null) {
+        Language support = Languages.find(language).orElse(null);
+        if (support == null) {
             System.err.println("unsupported language: " + language);
             System.exit(1);
         }
@@ -105,7 +102,7 @@ public final class DictionaryMaker {
         EntryCodec codec = name.compressed() ? new CompressedEntryCodec(new JsonEntryCodec()) : new JsonEntryCodec();
 
         try (InputStream in = new BZip2CompressorInputStream(new BufferedInputStream(System.in), true)) {
-            int count = new DictionaryMaker(language, parser, codec).build(in, definitionsFile, indexFile);
+            int count = new DictionaryMaker(language, support.parser(), codec).build(in, definitionsFile, indexFile);
             System.err.println(count + " words written to " + definitionsFile + " and " + indexFile);
         }
         catch (IOException | XMLStreamException e) {
