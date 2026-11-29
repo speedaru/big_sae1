@@ -74,10 +74,14 @@ public final class DictionaryMaker {
         header.put("description", "definition file");
         header.put("created_on", CREATION_DATE.format(Instant.now()));
         header.put("language", language);
+        if (codec.compression() != null) {
+            header.put("compression", codec.compression());
+        }
         return header;
     }
 
     // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.jdict.DictionaryMaker fr definitions
+    // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.jdict.DictionaryMaker fr compressed:definitions| java fr.univ_eiffel.jdict.DictionaryMaker fr definitions
     public static void main(String[] args) {
         if (args.length != 2) {
             System.err.println("usage: DictionaryMaker <language> <output name>  (bzip2 dump on stdin)");
@@ -94,11 +98,14 @@ public final class DictionaryMaker {
             System.exit(1);
         }
 
-        Path definitionsFile = Path.of(args[1] + ".dict");
-        Path indexFile = Path.of(args[1] + ".index");
+        DictionaryName name = DictionaryName.parse(args[1]);
+        Path definitionsFile = name.definitionsFile();
+        Path indexFile = name.indexFile();
+
+        EntryCodec codec = name.compressed() ? new CompressedEntryCodec(new JsonEntryCodec()) : new JsonEntryCodec();
 
         try (InputStream in = new BZip2CompressorInputStream(new BufferedInputStream(System.in), true)) {
-            int count = new DictionaryMaker(language, parser, new JsonEntryCodec()).build(in, definitionsFile, indexFile);
+            int count = new DictionaryMaker(language, parser, codec).build(in, definitionsFile, indexFile);
             System.err.println(count + " words written to " + definitionsFile + " and " + indexFile);
         }
         catch (IOException | XMLStreamException e) {

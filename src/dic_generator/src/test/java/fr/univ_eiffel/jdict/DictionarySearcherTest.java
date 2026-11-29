@@ -46,6 +46,11 @@ class DictionarySearcherTest {
     }
 
     @Test
+    void normalizedFormFindsTheLigature() throws IOException {
+        assertEquals(List.of("cœur"), titlesFound("COEUR"));
+    }
+
+    @Test
     void findsAWordByItsExactTitle() throws IOException {
         assertEquals(List.of("plage"), titlesFound("plage"));
         assertEquals(List.of("peut-être"), titlesFound("peut-être"));

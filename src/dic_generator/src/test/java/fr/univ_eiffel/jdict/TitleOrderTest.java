@@ -22,6 +22,21 @@ class TitleOrderTest {
     }
 
     @Test
+    void sortKeyExpandsLigatures() {
+        assertEquals("COEUR", TitleOrder.sortKey("cœur"));
+        assertEquals("COEUR", TitleOrder.sortKey("Cœur"));
+        assertEquals("OEUF", TitleOrder.sortKey("ŒUF"));
+        assertEquals("CAESIUM", TitleOrder.sortKey("cæsium"));
+    }
+
+    @Test
+    void ligatureSortsLikeItsLetters() {
+        assertTrue(order.compare("coeur", "cœur") < 0);
+        assertTrue(order.compare("cœur", "coin") < 0);
+        assertTrue(order.compare("cœur", "cocon") > 0);
+    }
+
+    @Test
     void sortKeyHandlesDecomposedAccents() {
         assertEquals("CAFE", TitleOrder.sortKey("café"));
     }

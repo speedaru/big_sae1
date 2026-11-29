@@ -3,7 +3,6 @@ package fr.univ_eiffel.jdict;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -73,10 +72,9 @@ public final class DictionarySearcher {
             query = query.substring(YAML_PREFIX.length());
         }
 
-        Path definitionsFile = Path.of(args[0] + ".dict");
-        Path indexFile = Path.of(args[0] + ".index");
+        DictionaryName name = DictionaryName.parse(args[0]);
 
-        try (DictionaryReader reader = new DictionaryReader(definitionsFile, indexFile, new JsonEntryCodec())) {
+        try (DictionaryReader reader = DictionaryReader.open(name.definitionsFile(), name.indexFile())) {
             List<DictionaryEntry> entries = new DictionarySearcher(reader).search(query);
             if (entries.isEmpty()) {
                 err.println("no definition found for " + query);

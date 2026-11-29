@@ -7,4 +7,9 @@ public interface EntryCodec {
     byte[] encode(DictionaryEntry entry) throws IOException;
 
     DictionaryEntry decode(byte[] data) throws IOException;
+
+    // the compression written in the file header, null when there is none
+    default String compression() {
+        return null;
+    }
 }

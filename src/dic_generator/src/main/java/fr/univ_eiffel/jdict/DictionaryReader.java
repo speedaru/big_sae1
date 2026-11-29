@@ -23,6 +23,12 @@ public final class DictionaryReader implements Closeable {
         }
     }
 
+    // the codec is chosen from the header of the definitions file
+    public static DictionaryReader open(Path definitionsFile, Path indexFile) throws IOException {
+        String compression = DefinitionsHeader.read(definitionsFile).get("compression");
+        return new DictionaryReader(definitionsFile, indexFile, EntryCodecs.forCompression(compression));
+    }
+
     public int count() {
         return index.count();
     }
