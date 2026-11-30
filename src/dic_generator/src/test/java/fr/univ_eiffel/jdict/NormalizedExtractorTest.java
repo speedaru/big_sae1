@@ -1,5 +1,6 @@
 package fr.univ_eiffel.jdict;
 
+import fr.univ_eiffel.DictionaryMaker;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

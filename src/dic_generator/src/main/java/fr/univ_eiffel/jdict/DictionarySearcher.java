@@ -10,6 +10,12 @@ import java.util.function.ToIntFunction;
 
 public final class DictionarySearcher {
     private static final String YAML_PREFIX = "yaml:";
+    // the exit codes of dictionnary_lookup in the engine
+    private static final int FOUND = 0;
+    private static final int IS_PREFIX = 1;
+    private static final int NOT_FOUND = 2;
+    private static final int BAD_ARGUMENTS = 254;
+    private static final int FILE_ERROR = 255;
 
     private final DictionaryReader reader;
     private final TitleOrder order = new TitleOrder();
@@ -40,6 +46,28 @@ public final class DictionarySearcher {
         return found;
     }
 
+    // true when some title starts with the query
+    public boolean isPrefix(String query) throws IOException {
+        if (query.isEmpty()) {
+            return false;
+        }
+
+        boolean normalizedForm = query.equals(query.toUpperCase(Locale.ROOT));
+        String key = TitleOrder.sortKey(query);
+
+        // the titles whose key starts with the same letters follow each other
+        for (int i = firstNotBefore(title -> TitleOrder.sortKey(title).compareTo(key)); i < reader.count(); i++) {
+            String title = reader.get(i).title();
+            if (!TitleOrder.sortKey(title).startsWith(key)) {
+                break;
+            }
+            if (normalizedForm || title.startsWith(query)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // binary search for the position of the first title that is not before the query
     private int firstNotBefore(ToIntFunction<String> compareToQuery) throws IOException {
         int low = 0;
@@ -62,7 +90,7 @@ public final class DictionarySearcher {
     static int run(String[] args, PrintStream out, PrintStream err) {
         if (args.length != 2) {
             err.println("usage: DictionarySearcher <definitions name> [yaml:]<word>");
-            return 1;
+            return BAD_ARGUMENTS;
         }
 
         String query = args[1];
@@ -75,21 +103,22 @@ public final class DictionarySearcher {
         DictionaryName name = DictionaryName.parse(args[0]);
 
         try (DictionaryReader reader = DictionaryReader.open(name.definitionsFile(), name.indexFile())) {
-            List<DictionaryEntry> entries = new DictionarySearcher(reader).search(query);
+            DictionarySearcher searcher = new DictionarySearcher(reader);
+            List<DictionaryEntry> entries = searcher.search(query);
             if (entries.isEmpty()) {
                 err.println("no definition found for " + query);
-                return 1;
+                return searcher.isPrefix(query) ? IS_PREFIX : NOT_FOUND;
             }
 
             EntryFormatter formatter = new EntryFormatter();
             for (DictionaryEntry entry : entries) {
                 out.println(formatter.format(entry, format));
             }
-            return 0;
+            return FOUND;
         }
         catch (IOException e) {
             err.println("error: " + e.getMessage());
-            return 1;
+            return FILE_ERROR;
         }
     }
 

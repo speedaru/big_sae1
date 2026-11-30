@@ -1,5 +1,6 @@
 package fr.univ_eiffel.jdict;
 
+import fr.univ_eiffel.DictionaryMaker;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -179,14 +180,30 @@ class DictionarySearcherTest {
 
     @Test
     void commandFailsOnAnUnknownWord() {
-        assertEquals(1, run(base(), "zzzz"));
+        assertEquals(2, run(base(), "zzzz"));
         assertEquals("", output());
         assertTrue(errBytes.toString(StandardCharsets.UTF_8).contains("zzzz"));
     }
 
     @Test
     void commandFailsWithoutArgumentsOrFiles() {
-        assertEquals(1, run());
-        assertEquals(1, run(dir.resolve("missing").toString(), "plage"));
+        assertEquals(254, run());
+        assertEquals(255, run(dir.resolve("missing").toString(), "plage"));
+    }
+
+    @Test
+    void commandReturnsOneForThePrefixOfAWord() {
+        assertEquals(1, run(base(), "pla"));
+        assertEquals(1, run(base(), "PLA"));
+        assertEquals(1, run(base(), "Congr"));
+        assertEquals("", output());
+    }
+
+    @Test
+    void commandReturnsTwoWhenNoWordStartsWithTheQuery() {
+        assertEquals(2, run(base(), "plages"));
+        assertEquals(2, run(base(), "PLAGES"));
+        assertEquals(2, run(base(), "Plag"));
+        assertEquals(2, run(base(), ""));
     }
 }

@@ -1,5 +1,18 @@
-package fr.univ_eiffel.jdict;
+package fr.univ_eiffel;
 
+import fr.univ_eiffel.jdict.CompressedEntryCodec;
+import fr.univ_eiffel.jdict.DefinitionParser;
+import fr.univ_eiffel.jdict.DefinitionsWriter;
+import fr.univ_eiffel.jdict.DictionaryEntry;
+import fr.univ_eiffel.jdict.DictionaryName;
+import fr.univ_eiffel.jdict.DumpReader;
+import fr.univ_eiffel.jdict.EntryCodec;
+import fr.univ_eiffel.jdict.IndexEntry;
+import fr.univ_eiffel.jdict.IndexWriter;
+import fr.univ_eiffel.jdict.JsonEntryCodec;
+import fr.univ_eiffel.jdict.Language;
+import fr.univ_eiffel.jdict.Languages;
+import fr.univ_eiffel.jdict.TitleOrder;
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
 
 import javax.xml.stream.XMLStreamException;
@@ -80,8 +93,8 @@ public final class DictionaryMaker {
         return header;
     }
 
-    // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.jdict.DictionaryMaker fr definitions
-    // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.jdict.DictionaryMaker fr compressed:definitions| java fr.univ_eiffel.jdict.DictionaryMaker fr definitions
+    // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.DictionaryMaker fr definitions
+    // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.DictionaryMaker fr compressed:definitions| java fr.univ_eiffel.DictionaryMaker fr definitions
     public static void main(String[] args) {
         if (args.length != 2) {
             System.err.println("usage: DictionaryMaker <language> <output name>  (bzip2 dump on stdin)");

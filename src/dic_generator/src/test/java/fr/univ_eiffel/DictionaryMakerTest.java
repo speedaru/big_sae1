@@ -1,5 +1,11 @@
-package fr.univ_eiffel.jdict;
+package fr.univ_eiffel;
 
+import fr.univ_eiffel.jdict.DictionaryEntry;
+import fr.univ_eiffel.jdict.FrenchWiktionaryParser;
+import fr.univ_eiffel.jdict.IndexEntry;
+import fr.univ_eiffel.jdict.IndexReader;
+import fr.univ_eiffel.jdict.JsonEntryCodec;
+import fr.univ_eiffel.jdict.TitleOrder;
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream;
 import org.junit.jupiter.api.Test;
