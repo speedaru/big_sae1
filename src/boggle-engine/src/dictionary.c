@@ -15,6 +15,8 @@ typedef struct BglDictionary {
 
 static void on_word_parsed(const char* token, size_t tokenLen, double weight, void* userData);
 
+static void on_word_parsed_into_trie(const char* token, size_t tokenLen, double weight, void* userData);
+
 static bool path_is_lex(const char* path) {
     size_t len = strlen(path);
     const size_t ext_len = 4; // .lex
@@ -59,6 +61,27 @@ BglDictionary* bgl_dict_load(const char* path) {
 bool bgl_dict_save(const BglDictionary* this, const char* path) {
     assert(this);
     return bgl_lex_save(&this->trie, path);
+}
+
+bool bgl_dict_build(const char* txtPath, const char* lexPath) {
+    if (!txtPath || !lexPath) {
+        BGL_LOG_E("txt and lex paths can't be NULL");
+        return false;
+    }
+
+    BglTrie trie;
+    bgl_trie_create(&trie);
+
+    bool ok = bgl_file_parser_parse_file(txtPath, on_word_parsed_into_trie, &trie);
+    if (!ok) {
+        goto cleanup;
+    }
+
+    ok = bgl_lex_save(&trie, lexPath);
+
+cleanup:
+    bgl_trie_destroy(&trie);
+    return ok;
 }
 
 void bgl_dict_destroy(BglDictionary* this) {
@@ -106,5 +129,10 @@ const BglTrie* bgl_dict_get_trie(const BglDictionary* this) {
 static void on_word_parsed(const char* token, size_t tokenLen, double weight, void* userData) {
     BglDictionary* dic = (BglDictionary*)userData;
     bgl_trie_insert_str(&dic->trie, token, tokenLen, weight);
+}
+
+static void on_word_parsed_into_trie(const char* token, size_t tokenLen, double weight, void* userData) {
+    BglTrie* trie = (BglTrie*)userData;
+    bgl_trie_insert_str(trie, token, tokenLen, weight);
 }
 

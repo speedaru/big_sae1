@@ -15,6 +15,9 @@ BGL_API BglDictionary* bgl_dict_load(const char* path);
 // writes the dictionary as a .lex file
 BGL_API bool bgl_dict_save(const BglDictionary* this, const char* path);
 
+// reads a .txt dictionary and writes it as a .lex file
+BGL_API bool bgl_dict_build(const char* txtPath, const char* lexPath);
+
 BGL_API void bgl_dict_destroy(BglDictionary* this);
 
 BGL_API bool bgl_dict_contains_cstr(const BglDictionary* this, const char* word);
