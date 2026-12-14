@@ -103,12 +103,7 @@ static void test_empty_trie(void) {
 }
 
 static void test_dictionary_round_trip(void) {
-    BglDictionary* txt = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
-    CHECK(txt != NULL);
-    if (!txt) {
-        return;
-    }
-    CHECK(bgl_dict_save(txt, TMP_LEX));
+    CHECK(bgl_dict_build(FIXTURE("dictionary_sample.txt"), TMP_LEX));
 
     BglDictionary* lex = bgl_dict_load(TMP_LEX);
     CHECK(lex != NULL);
@@ -119,10 +114,9 @@ static void test_dictionary_round_trip(void) {
         CHECK(!bgl_dict_contains_cstr(lex, "CA"));
         CHECK(bgl_dict_has_prefix_cstr(lex, "CA"));
         CHECK(fabs(bgl_dict_word_weight_cstr(lex, "DOG") - 4.0) < 1e-9);
-        CHECK(fabs(bgl_dict_word_weight_cstr(lex, "CAT") - bgl_dict_word_weight_cstr(txt, "CAT")) < 1e-9);
+        CHECK(fabs(bgl_dict_word_weight_cstr(lex, "CAT") - 2.5) < 1e-9);
         bgl_dict_destroy(lex);
     }
-    bgl_dict_destroy(txt);
 }
 
 // loads data as a .lex file and returns whether the loader accepted it

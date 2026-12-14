@@ -6,6 +6,8 @@
 
 #include <ctype.h>
 #include <stdio.h>
+
+#include "test_helpers.h"
 #include <string.h>
 
 static int g_failures = 0;
@@ -75,7 +77,7 @@ static BglGrid* make_spec_grid(void) {
 
 static void test_solve_finds_every_spec_example_word(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector found = bgl_solve(grid, dict, 1);
@@ -99,7 +101,7 @@ static void test_solve_finds_every_spec_example_word(void) {
  * of them should ever show up in the solved word list. */
 static void test_solve_excludes_unreachable_and_invalid_words(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector found = bgl_solve(grid, dict, 1);
@@ -125,7 +127,7 @@ static void test_solve_on_grid_with_no_matches_returns_empty_list(void) {
     bgl_grid_set(grid, 1, 0, "x");
     bgl_grid_set(grid, 1, 1, "x");
 
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector found = bgl_solve(grid, dict, 1);
@@ -145,7 +147,7 @@ static void test_solve_with_qu_cell(void) {
     bgl_grid_set(grid, 1, 0, "I");
     bgl_grid_set(grid, 1, 1, "X");
 
-    BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
+    BglDictionary* dict = open_fixture("qu_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector found = bgl_solve(grid, dict, 1);
@@ -233,7 +235,7 @@ static bool check_word_callback(const BglFoundWord* word, void* userData) {
 
 static void test_solve_min_length_filters_short_words(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector four = bgl_solve(grid, dict, 4);
@@ -268,7 +270,7 @@ static void test_solve_min_length_filters_short_words(void) {
 /* "lie" is spelled by two paths on the spec grid (l, i, then the e above or below the i) */
 static void test_solve_reports_a_word_once_even_with_several_paths(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector found = bgl_solve(grid, dict, 1);
@@ -292,7 +294,7 @@ static void test_solve_reports_a_word_once_even_with_several_paths(void) {
 static void test_solve_on_non_square_grids(void) {
     const char* wide[] = { "m", "i", "e", "x", "l", "x" };
     const char* tall[] = { "m", "x", "i", "l", "e", "x" };
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglGrid* wideGrid = make_grid(2, 3, wide);
@@ -322,7 +324,7 @@ static void test_solve_on_non_square_grids(void) {
 
 static void test_solve_for_each_paths_spell_the_words(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     CheckContext ctx = { .grid = grid };
@@ -337,7 +339,7 @@ static void test_solve_for_each_paths_spell_the_words(void) {
 static void test_solve_for_each_paths_spell_the_words_with_qu_cell(void) {
     const char* cells[] = { "QU", "A", "I", "X" };
     BglGrid* grid = make_grid(2, 2, cells);
-    BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
+    BglDictionary* dict = open_fixture("qu_dictionary.txt");
     CHECK(dict != NULL);
 
     CheckContext ctx = { .grid = grid };
@@ -352,7 +354,7 @@ static void test_solve_for_each_paths_spell_the_words_with_qu_cell(void) {
 /* solving twice gives the same words: nothing is left over in the shared state */
 static void test_solve_twice_gives_the_same_words(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector first = bgl_solve(grid, dict, 1);
@@ -376,7 +378,7 @@ static void test_solve_twice_gives_the_same_words(void) {
 
 static void test_solve_reports_the_dictionary_weight(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector found = bgl_solve(grid, dict, 1);
@@ -402,7 +404,7 @@ static void test_solve_reports_the_dictionary_weight(void) {
 
 static void test_solve_for_each_stops_when_callback_returns_false(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     CheckContext ctx = { .grid = grid, .stopAfter = 1 };
@@ -427,7 +429,7 @@ static void test_solve_respects_the_path_length_limit(void) {
         cells[i] = "A";
     }
     BglGrid* grid = make_grid(1, 40, cells);
-    BglDictionary* dict = bgl_dict_load(FIXTURE("long_words_dictionary.txt"));
+    BglDictionary* dict = open_fixture("long_words_dictionary.txt");
     CHECK(dict != NULL);
 
     BglVector found = bgl_solve(grid, dict, 1);
@@ -448,7 +450,7 @@ static void test_solve_respects_the_path_length_limit(void) {
 
 static void test_solve_rejects_invalid_arguments(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
     CheckContext ctx = { .grid = grid };
 

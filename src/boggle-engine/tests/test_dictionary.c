@@ -3,6 +3,8 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "test_helpers.h"
+
 static int g_failures = 0;
 
 #define CHECK(cond) \
@@ -22,21 +24,38 @@ static int double_eq(double a, double b) {
 #define FIXTURE(name) BGL_TEST_FIXTURES_DIR "/" name
 
 static void test_load_valid_file(void) {
-    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = open_fixture("dictionary_sample.txt");
     CHECK(dict != NULL);
     bgl_dict_destroy(dict);
 }
 
-/* Assumed contract: load() returns NULL rather than crashing when the
- * file can't be opened. Not documented in dictionary.h yet -- worth
- * pinning down explicitly there once bgl_dictionary_load is written. */
-static void test_load_missing_file_returns_null(void) {
-    BglDictionary* dict = bgl_dict_load(FIXTURE("does_not_exist.txt"));
-    CHECK(dict == NULL);
+static int file_exists(const char* path) {
+    FILE* file = fopen(path, "rb");
+    if (!file) {
+        return 0;
+    }
+    fclose(file);
+    return 1;
+}
+
+static void test_build_writes_lex(void) {
+    remove("build_sample.lex");
+    CHECK(bgl_dict_build(FIXTURE("dictionary_sample.txt"), "build_sample.lex"));
+    CHECK(file_exists("build_sample.lex"));
+}
+
+static void test_build_missing_txt_writes_nothing(void) {
+    remove("build_missing.lex");
+    CHECK(!bgl_dict_build(FIXTURE("does_not_exist.txt"), "build_missing.lex"));
+    CHECK(!file_exists("build_missing.lex"));
+}
+
+static void test_load_missing_lex_returns_null(void) {
+    CHECK(bgl_dict_load("does_not_exist.lex") == NULL);
 }
 
 static void test_contains(void) {
-    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = open_fixture("dictionary_sample.txt");
     CHECK(dict != NULL);
 
     CHECK(bgl_dict_contains_cstr(dict, "cat"));
@@ -50,7 +69,7 @@ static void test_contains(void) {
 }
 
 static void test_has_prefix(void) {
-    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = open_fixture("dictionary_sample.txt");
     CHECK(dict != NULL);
 
     CHECK(bgl_dict_has_prefix_cstr(dict, "ca"));
@@ -62,7 +81,7 @@ static void test_has_prefix(void) {
 }
 
 static void test_word_weight(void) {
-    BglDictionary* dict = bgl_dict_load(FIXTURE("dictionary_sample.txt"));
+    BglDictionary* dict = open_fixture("dictionary_sample.txt");
     CHECK(dict != NULL);
 
     CHECK(double_eq(bgl_dict_word_weight_cstr(dict, "cat"), 2.5));
@@ -74,7 +93,9 @@ static void test_word_weight(void) {
 
 int main(void) {
     test_load_valid_file();
-    test_load_missing_file_returns_null();
+    test_build_writes_lex();
+    test_build_missing_txt_writes_nothing();
+    test_load_missing_lex_returns_null();
     test_contains();
     test_has_prefix();
     test_word_weight();

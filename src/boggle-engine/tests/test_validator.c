@@ -5,6 +5,8 @@
 
 #include <stdio.h>
 
+#include "test_helpers.h"
+
 static int g_failures = 0;
 
 #define CHECK(cond) \
@@ -72,7 +74,7 @@ static BglGrid* make_spec_grid(void) {
 
 static void test_word_not_in_dictionary_is_rejected(void) {
     BglGrid* grid = make_small_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     /* "dog" is neither in the dictionary nor on the grid. */
@@ -84,7 +86,7 @@ static void test_word_not_in_dictionary_is_rejected(void) {
 
 static void test_word_letter_missing_from_grid_is_rejected(void) {
     BglGrid* grid = make_small_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     /* "cot" is in the dictionary, but the grid has no 'o' at all. */
@@ -96,7 +98,7 @@ static void test_word_letter_missing_from_grid_is_rejected(void) {
 
 static void test_word_letters_present_but_not_adjacent_is_rejected(void) {
     BglGrid* grid = make_small_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     /* "car" is in the dictionary and every letter exists on the grid,
@@ -109,7 +111,7 @@ static void test_word_letters_present_but_not_adjacent_is_rejected(void) {
 
 static void test_valid_word_is_accepted_with_correct_path(void) {
     BglGrid* grid = make_small_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     BglPath path;
@@ -130,7 +132,7 @@ static void test_valid_word_is_accepted_with_correct_path(void) {
  * so it must be rejected. */
 static void test_no_repeat_cell_in_path(void) {
     BglGrid* grid = make_small_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     CHECK(!bgl_validate_word(grid, dict, "cac", NULL));
@@ -145,7 +147,7 @@ static void test_no_repeat_cell_in_path(void) {
  * valid path exists via a different choice of 'i'. */
 static void test_spec_example_accepted_words(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     CHECK(bgl_validate_word(grid, dict, "joie", NULL));
@@ -167,7 +169,7 @@ static void test_spec_example_accepted_words(void) {
  * cell itself, which is already used. */
 static void test_spec_example_rejected_word(void) {
     BglGrid* grid = make_spec_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     CHECK(!bgl_validate_word(grid, dict, "siens", NULL));
@@ -190,7 +192,7 @@ static BglGrid* make_qu_grid(void) {
 
 static void test_qu_cell_counts_as_one_step(void) {
     BglGrid* grid = make_qu_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
+    BglDictionary* dict = open_fixture("qu_dictionary.txt");
     CHECK(dict != NULL);
 
     BglPath path;
@@ -209,7 +211,7 @@ static void test_qu_cell_counts_as_one_step(void) {
 /* "que" has no E on the grid, "qai" would need a lone Q */
 static void test_qu_cell_is_never_a_lone_q(void) {
     BglGrid* grid = make_qu_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("qu_dictionary.txt"));
+    BglDictionary* dict = open_fixture("qu_dictionary.txt");
     CHECK(dict != NULL);
 
     CHECK(!bgl_validate_word(grid, dict, "QUE", NULL));
@@ -228,7 +230,7 @@ static void test_memory_leaks(size_t previousBytes) {
  * contract crashes the process instead of failing a CHECK. */
 static void test_null_out_path_does_not_crash(void) {
     BglGrid* grid = make_small_grid();
-    BglDictionary* dict = bgl_dict_load(FIXTURE("validator_dictionary.txt"));
+    BglDictionary* dict = open_fixture("validator_dictionary.txt");
     CHECK(dict != NULL);
 
     CHECK(bgl_validate_word(grid, dict, "cat", NULL));
