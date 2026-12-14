@@ -46,9 +46,10 @@ BglGrid* cli_load_grid(const char* gridPath) {
 }
 
 BglDictionary* cli_load_dict(const char* dictPath) {
-    BglDictionary* dict = bgl_dict_load(dictPath);
+    // the cli keeps the dictionary open for a while, so it reads it once
+    BglDictionary* dict = bgl_dict_open(dictPath, BGL_DICT_IN_MEMORY);
     if (!dict) {
-        BGL_LOG_E("failed to parse dict: %s", dictPath);
+        BGL_LOG_E("failed to open dict: %s (a .txt must be built into a .lex first with dictionnary_build)", dictPath);
     }
     return dict;
 }

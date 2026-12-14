@@ -22,7 +22,7 @@ int cli_cmd_validate(const CliArgs* args) {
         goto cleanup1;
     }
 
-    if (!bgl_dict_contains_cstr(dict, wordData.word)) {
+    if (bgl_dict_lookup_cstr(dict, wordData.word, NULL) != BGL_LOOKUP_WORD) {
         printf("%s is not in the dictionary\n", wordData.word);
         res = 0;
         goto cleanup2;
@@ -41,7 +41,7 @@ int cli_cmd_validate(const CliArgs* args) {
     res = 0;
 
 cleanup2:
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
 cleanup1:
     bgl_grid_destroy(grid);
 ret:

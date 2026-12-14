@@ -105,17 +105,18 @@ static void test_empty_trie(void) {
 static void test_dictionary_round_trip(void) {
     CHECK(bgl_dict_build(FIXTURE("dictionary_sample.txt"), TMP_LEX));
 
-    BglDictionary* lex = bgl_dict_load(TMP_LEX);
+    BglDictionary* lex = bgl_dict_open(TMP_LEX, BGL_DICT_ON_DISK);
     CHECK(lex != NULL);
     if (lex) {
-        CHECK(bgl_dict_contains_cstr(lex, "CAT"));
-        CHECK(bgl_dict_contains_cstr(lex, "CATS"));
-        CHECK(bgl_dict_contains_cstr(lex, "MIEL"));
-        CHECK(!bgl_dict_contains_cstr(lex, "CA"));
-        CHECK(bgl_dict_has_prefix_cstr(lex, "CA"));
-        CHECK(fabs(bgl_dict_word_weight_cstr(lex, "DOG") - 4.0) < 1e-9);
-        CHECK(fabs(bgl_dict_word_weight_cstr(lex, "CAT") - 2.5) < 1e-9);
-        bgl_dict_destroy(lex);
+        double weight = 0.0;
+        CHECK(bgl_dict_lookup_cstr(lex, "CAT", &weight) == BGL_LOOKUP_WORD);
+        CHECK(fabs(weight - 2.5) < 1e-9);
+        CHECK(bgl_dict_lookup_cstr(lex, "CATS", NULL) == BGL_LOOKUP_WORD);
+        CHECK(bgl_dict_lookup_cstr(lex, "MIEL", NULL) == BGL_LOOKUP_WORD);
+        CHECK(bgl_dict_lookup_cstr(lex, "CA", NULL) == BGL_LOOKUP_PREFIX);
+        CHECK(bgl_dict_lookup_cstr(lex, "DOG", &weight) == BGL_LOOKUP_WORD);
+        CHECK(fabs(weight - 4.0) < 1e-9);
+        bgl_dict_close(lex);
     }
 }
 
@@ -194,7 +195,7 @@ static void test_missing_file(void) {
     bgl_trie_create(&trie);
     CHECK(!bgl_lex_load(&trie, "this_file_does_not_exist.lex"));
     bgl_trie_destroy(&trie);
-    CHECK(bgl_dict_load("this_file_does_not_exist.lex") == NULL);
+    CHECK(bgl_dict_open("this_file_does_not_exist.lex", BGL_DICT_ON_DISK) == NULL);
 }
 
 int main(void) {

@@ -59,7 +59,7 @@ int cli_cmd_play(const CliArgs* args) {
 
     bgl_vec_destroy(&guessed);
 cleanupDict:
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
 cleanupGrid:
     bgl_grid_destroy(grid);
 ret:
@@ -84,7 +84,8 @@ static int play_guess_loop(BglGrid* grid, BglDictionary* dict, const BglScorePol
             break;
         }
 
-        if (!bgl_dict_contains_cstr(dict, buffer)) {
+        double weight;
+        if (bgl_dict_lookup_cstr(dict, buffer, &weight) != BGL_LOOKUP_WORD) {
             printf("\"%s\" is not a word\n", buffer);
             continue;
         }
@@ -104,7 +105,7 @@ static int play_guess_loop(BglGrid* grid, BglDictionary* dict, const BglScorePol
         memset(&found, 0, sizeof(found));
         memcpy(found.word, buffer, len);
         found.path = path;
-        found.weight = bgl_dict_word_weight_cstr(dict, buffer);
+        found.weight = weight;
 
         int points = bgl_score_word(policy, &found);
         playerScore += points;

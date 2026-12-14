@@ -31,7 +31,7 @@ int main(int argc, const char** argv) {
         return bgl_app_end(BGL_EXIT_BAD_ARGS);
     }
 
-    BglDictionary* dict = bgl_dict_load(argv[1]);
+    BglDictionary* dict = bgl_dict_open(argv[1], BGL_DICT_ON_DISK);
     if (!dict) {
         bgl_grid_destroy(grid);
         return bgl_app_end(BGL_EXIT_FILE_ERROR);
@@ -46,7 +46,7 @@ int main(int argc, const char** argv) {
         res = BGL_EXIT_FILE_ERROR;
     }
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
     return bgl_app_end(res);
 }

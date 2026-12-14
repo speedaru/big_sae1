@@ -3,13 +3,14 @@
 
 #include <boggle/alloc.h>
 #include <boggle/log.h>
-#include "trie.h"
+#include "dictionary_cells.h"
 
 #define WORD_LIST_INITIAL_CAPACITY 16
 #define SEEN_LIST_INITIAL_CAPACITY 16
 
 typedef struct {
     const BglGrid* grid;
+    const BglDictionary* dict;
     size_t minLength;
     BglSolveCallback callback;
     void* userData;
@@ -18,8 +19,8 @@ typedef struct {
     size_t wordLength;
     bool* visited; // a cell is visited if its in currentPrefix.path
 
-    BglVector seen; // dedup already found words, vector of BglTrieNode*
-    bool failed;
+    BglVector seen; // dedup already found words, vector of the int32_t indices of their terminator cells
+    bool failed; // allocation or dictionary read error
 } BglSolveContext;
 
 typedef struct {
@@ -28,16 +29,17 @@ typedef struct {
 } BglCollectCtx;
 
 /**
- * @brief walks the trie letters of cell, returns the node reached or NULL if they're not a prefix
+ * @brief walks the letters of cell from the list at head, out_last receives the cell of the last letter
  * outLetterCount receives the number of letters of the cell
+ * @return false if they're not a prefix or on a read error (then ctx->failed is set)
  */
-static const BglTrieNode* trie_follow_cell(const BglTrieNode* node, const BglLetter* cell, size_t* outLetterCount);
+static bool dict_follow_cell(BglSolveContext* ctx, int32_t head, const BglLetter* cell, BglLexCell* out_last, size_t* outLetterCount);
 
-// returns false if the search must stop
-static bool report_word(BglSolveContext* ctx, const BglTrieNode* node);
+// list is the list after the current prefix, returns false if the search should stop
+static bool report_word(BglSolveContext* ctx, int32_t list);
 
-// returns false if the search must stop
-static bool solve_from(BglSolveContext* ctx, BglPos pos, const BglTrieNode* node);
+// list is the list after the current prefix, returns false if the search should stop
+static bool solve_from(BglSolveContext* ctx, BglPos pos, int32_t list);
 
 static bool collect_word(const BglFoundWord* word, void* userData);
 
@@ -55,13 +57,14 @@ bool bgl_solve_for_each(const BglGrid* grid, const BglDictionary* dict, size_t m
     BglSolveContext ctx;
     memset(&ctx, 0, sizeof(ctx));
     ctx.grid = grid;
+    ctx.dict = dict;
     ctx.minLength = min_length;
     ctx.callback = callback;
     ctx.userData = userData;
 
     // initialize lists
     ctx.visited = BGL_CALLOC((size_t)grid->rows * (size_t)grid->cols, sizeof(bool));
-    ctx.seen = bgl_vec_create(sizeof(const BglTrieNode*), SEEN_LIST_INITIAL_CAPACITY);
+    ctx.seen = bgl_vec_create(sizeof(int32_t), SEEN_LIST_INITIAL_CAPACITY);
     if (!ctx.visited || !bgl_vec_valid(&ctx.seen)) {
         BGL_LOG_E("failed to allocate solver state");
         BGL_FREE(ctx.visited);
@@ -71,13 +74,13 @@ bool bgl_solve_for_each(const BglGrid* grid, const BglDictionary* dict, size_t m
         return false;
     }
 
-    const BglTrie* trie = bgl_dict_get_trie(dict);
+    const int32_t firstList = bgl_dict_first_list(dict);
 
     // start a word from every cell of the grid
     for (int row = 0; row < grid->rows; row++) {
         for (int col = 0; col < grid->cols; col++) {
             BglPos pos = { row, col };
-            if (!solve_from(&ctx, pos, trie->root)) {
+            if (!solve_from(&ctx, pos, firstList)) {
                 goto done;
             }
         }
@@ -108,46 +111,60 @@ BglVector bgl_solve(const BglGrid* grid, const BglDictionary* dict, size_t min_l
 }
 
 
-static const BglTrieNode* trie_follow_cell(const BglTrieNode* node, const BglLetter* cell, size_t* outLetterCount) {
-    const BglTrieNode* child = NULL;
+static bool dict_follow_cell(BglSolveContext* ctx, int32_t head, const BglLetter* cell, BglLexCell* out_last, size_t* outLetterCount) {
+    int32_t list = head;
     size_t count = 0;
 
     for (const char* it = cell->letters; *it; it++) {
-        child = bgl_trie_find_sibling(node, *it);
-        if (!child) {
-            return NULL;
+        int32_t idx;
+        if (!bgl_dict_find_in_list(ctx->dict, list, *it, &idx, out_last)) {
+            ctx->failed = true;
+            return false;
         }
-        node = child->child;
+        if (idx == BGL_LEX_NONE) {
+            return false;
+        }
+
+        list = out_last->child;
         count++;
     }
 
     *outLetterCount = count;
-    return child;
+    return count > 0;
 }
 
-static bool report_word(BglSolveContext* ctx, const BglTrieNode* node) {
-    const BglTrieNode* terminator = bgl_trie_terminator(node);
-    if (!terminator || ctx->wordLength < ctx->minLength) {
+static bool report_word(BglSolveContext* ctx, int32_t list) {
+    if (ctx->wordLength < ctx->minLength) {
+        return true;
+    }
+
+    int32_t terminatorIdx;
+    BglLexCell terminator;
+    if (!bgl_dict_find_in_list(ctx->dict, list, '\0', &terminatorIdx, &terminator)) {
+        ctx->failed = true;
+        return false;
+    }
+    if (terminatorIdx == BGL_LEX_NONE) {
         return true;
     }
 
     // dedup, dont report words that were already reported
-    if (bgl_vec_find(&ctx->seen, &terminator, bgl_vec_cmp_bytes)) {
+    if (bgl_vec_find(&ctx->seen, &terminatorIdx, bgl_vec_cmp_bytes)) {
         return true;
     }
 
     // remember visited word
-    if (!bgl_vec_push_back(&ctx->seen, &terminator)) {
+    if (!bgl_vec_push_back(&ctx->seen, &terminatorIdx)) {
         BGL_LOG_E("failed to remember found word");
         ctx->failed = true;
         return false;
     }
 
-    ctx->currentPrefix.weight = terminator->weight;
+    ctx->currentPrefix.weight = terminator.weight;
     return ctx->callback(&ctx->currentPrefix, ctx->userData);
 }
 
-static bool solve_from(BglSolveContext* ctx, BglPos pos, const BglTrieNode* node) {
+static bool solve_from(BglSolveContext* ctx, BglPos pos, int32_t list) {
     const BglLetter* cell = bgl_grid_at(ctx->grid, pos.row, pos.col);
     bool* visited = ctx->visited + pos.row * ctx->grid->cols + pos.col;
     BglPath* path = &ctx->currentPrefix.path;
@@ -155,11 +172,11 @@ static bool solve_from(BglSolveContext* ctx, BglPos pos, const BglTrieNode* node
         return true;
     }
 
-    // find next trie node using letters in cell
+    // find the cell of the last letter of this grid cell
     size_t letterCount = 0;
-    const BglTrieNode* child = trie_follow_cell(node, cell, &letterCount);
-    if (!child) {
-        return true;
+    BglLexCell last;
+    if (!dict_follow_cell(ctx, list, cell, &last, &letterCount)) {
+        return !ctx->failed;
     }
 
     // extend the prefix with this cell
@@ -171,14 +188,14 @@ static bool solve_from(BglSolveContext* ctx, BglPos pos, const BglTrieNode* node
     path->length++;
     *visited = true;
 
-    bool keepGoing = report_word(ctx, child);
+    bool keepGoing = report_word(ctx, last.child);
 
     if (keepGoing) {
         BglPos neighbors[BGL_GRID_NEIGHBOR_COUNT];
         const int neighborCount = bgl_grid_neighbors(ctx->grid, pos, neighbors);
 
         for (int i = 0; keepGoing && i < neighborCount; i++) {
-            keepGoing = solve_from(ctx, neighbors[i], child->child);
+            keepGoing = solve_from(ctx, neighbors[i], last.child);
         }
     }
 

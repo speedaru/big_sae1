@@ -6,7 +6,6 @@
 #include <stdint.h>
 
 #include <boggle/export.h>
-#include <boggle/dictionary.h>
 
 // in memory trie
 typedef struct BglTrieNode {
@@ -22,6 +21,8 @@ typedef struct {
 } BglTrie;
 
 // on disk static trie
+#define BGL_LEX_NONE (-1) // no child or no sibling
+
 typedef struct {
     uint32_t header_size;
     uint32_t word_count;
@@ -50,14 +51,5 @@ BGL_API bool bgl_trie_has_prefix_cstr(const BglTrie* trie, const char* prefix);
 
 BGL_API double bgl_trie_word_weight_str(const BglTrie* trie, const char* word, size_t len);
 BGL_API double bgl_trie_word_weight_cstr(const BglTrie* trie, const char* word);
-
-// internal helpers for solver.c, not part of the public API
-const BglTrieNode* bgl_trie_find_sibling(const BglTrieNode* head, char letter);
-const BglTrieNode* bgl_trie_terminator(const BglTrieNode* node);
-
-/**
- * @brief internal accessor for solver.c to walk the dictionary's trie directly. not part of the public API
- */
-const BglTrie* bgl_dict_get_trie(const BglDictionary* dict);
 
 #endif /* BGL_TRIE_H */

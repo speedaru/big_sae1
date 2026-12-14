@@ -23,7 +23,12 @@ bool bgl_validate_word(const BglGrid* grid, const BglDictionary* dict, const cha
         return false;
     }
 
-    if (!bgl_dict_contains_cstr(dict, word)) {
+    const BglLookup found = bgl_dict_lookup_cstr(dict, word, NULL);
+    if (found == BGL_LOOKUP_ERROR) {
+        BGL_LOG_E("failed to read the dictionary");
+        return false;
+    }
+    if (found != BGL_LOOKUP_WORD) {
         // word doesn't exist in dictionary
         return false;
     }

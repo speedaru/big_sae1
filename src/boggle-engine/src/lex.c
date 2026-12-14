@@ -7,7 +7,6 @@
 #include <boggle/log.h>
 #include <boggle/vector.h>
 
-#define LEX_NONE (-1)
 #define LEX_CELL_VECTOR_INITIAL_CAPACITY 1024
 #define LEX_MAX_WORD_LENGTH 256
 
@@ -28,6 +27,9 @@ static bool lex_parse(BglTrie* trie, const uint8_t* data, size_t size);
 static BglLexCell lex_read_cell(const LexReader* reader, int32_t idx);
 
 static bool lex_read_list(LexReader* reader, int32_t head, size_t depth);
+
+// links point forward (prefix order)
+static bool lex_link_valid(const BglLexHeader* header, int32_t idx, int32_t link);
 
 
 bool bgl_lex_save(const BglTrie* trie, const char* path) {
@@ -93,10 +95,69 @@ bool bgl_lex_load(BglTrie* trie, const char* path) {
     return ok;
 }
 
+bool bgl_lex_read_header(FILE* file, BglLexHeader* out_header) {
+    if (!file || !out_header) {
+        BGL_LOG_E("file and header can't be NULL");
+        return false;
+    }
+
+    if (fseek(file, 0, SEEK_END) != 0) {
+        BGL_LOG_E("failed to seek in lex file");
+        return false;
+    }
+
+    const long size = ftell(file);
+    if (size < 0 || fseek(file, 0, SEEK_SET) != 0) {
+        BGL_LOG_E("failed to get the size of the lex file");
+        return false;
+    }
+
+    if ((unsigned long)size < sizeof(BglLexHeader) || fread(out_header, sizeof(BglLexHeader), 1, file) != 1) {
+        BGL_LOG_E("lex file is too small to contain a header");
+        return false;
+    }
+
+    if (out_header->header_size != sizeof(BglLexHeader) || out_header->cell_size != sizeof(BglLexCell)) {
+        BGL_LOG_E("incompatible lex header layout");
+        return false;
+    }
+
+    // cell indices are int32_t
+    if (out_header->cell_count > INT32_MAX) {
+        BGL_LOG_E("too many cells in lex file");
+        return false;
+    }
+
+    const uint64_t expected = (uint64_t)out_header->header_size + (uint64_t)out_header->cell_count * out_header->cell_size;
+    if ((uint64_t)size != expected) {
+        BGL_LOG_E("lex file size doesn't match its cell count");
+        return false;
+    }
+
+    return true;
+}
+
+bool bgl_lex_cell_valid(const BglLexHeader* header, int32_t idx, const BglLexCell* cell) {
+    if (cell->sibling != BGL_LEX_NONE && !lex_link_valid(header, idx, cell->sibling)) {
+        return false;
+    }
+
+    if (cell->elem == '\0') {
+        return cell->child == BGL_LEX_NONE; // word terminator has no child
+    }
+
+    if (cell->elem < 'A' || cell->elem > 'Z') {
+        return false;
+    }
+
+    // a letter is always followed by at least a terminator
+    return lex_link_valid(header, idx, cell->child);
+}
+
 
 static bool lex_extract_list(const BglTrieNode* head, BglVector* cells, int32_t* outFirst) {
-    int32_t prev = LEX_NONE;
-    *outFirst = LEX_NONE;
+    int32_t prev = BGL_LEX_NONE;
+    *outFirst = BGL_LEX_NONE;
 
     for (const BglTrieNode* node = head; node; node = node->next) {
         if (cells->size >= INT32_MAX) {
@@ -107,8 +168,8 @@ static bool lex_extract_list(const BglTrieNode* head, BglVector* cells, int32_t*
 
         BglLexCell cell;
         memset(&cell, 0, sizeof(cell));
-        cell.child = LEX_NONE;
-        cell.sibling = LEX_NONE;
+        cell.child = BGL_LEX_NONE;
+        cell.sibling = BGL_LEX_NONE;
         cell.weight = node->weight;
         cell.elem = node->letter;
 
@@ -119,7 +180,7 @@ static bool lex_extract_list(const BglTrieNode* head, BglVector* cells, int32_t*
         }
 
         // cells are accessed by index bcs vector can be reallocated
-        if (prev == LEX_NONE) {
+        if (prev == BGL_LEX_NONE) {
             *outFirst = currentCellIdx;
         }
         else {
@@ -171,7 +232,7 @@ static bool lex_parse(BglTrie* trie, const uint8_t* data, size_t size) {
     reader->cellCount = header.cell_count;
     reader->trie = trie;
 
-    int head = header.cell_count > 0 ? 0 : LEX_NONE;
+    int head = header.cell_count > 0 ? 0 : BGL_LEX_NONE;
     bool ok = lex_read_list(reader, head, 0);
     if (ok && (reader->wordCount != header.word_count || trie->word_count != header.word_count)) {
         BGL_LOG_E("lex word count doesn't match its content");
@@ -191,7 +252,7 @@ static BglLexCell lex_read_cell(const LexReader* reader, int32_t idx) {
 static bool lex_read_list(LexReader* reader, int32_t head, size_t depth) {
     int32_t idx = head;
 
-    while (idx != LEX_NONE) {
+    while (idx != BGL_LEX_NONE) {
         if (idx < 0 || (uint32_t)idx >= reader->cellCount || reader->visited >= reader->cellCount) {
             BGL_LOG_E("invalid cell index in lex file");
             return false;
@@ -199,13 +260,13 @@ static bool lex_read_list(LexReader* reader, int32_t head, size_t depth) {
         reader->visited++;
 
         BglLexCell cell = lex_read_cell(reader, idx);
-        if (cell.sibling != LEX_NONE && cell.sibling <= idx) {
+        if (cell.sibling != BGL_LEX_NONE && cell.sibling <= idx) {
             BGL_LOG_E("invalid sibling in lex file");
             return false;
         }
 
         if (cell.elem == '\0') {
-            if (depth == 0 || cell.child != LEX_NONE) {
+            if (depth == 0 || cell.child != BGL_LEX_NONE) {
                 BGL_LOG_E("invalid word terminator in lex file");
                 return false;
             }
@@ -218,7 +279,7 @@ static bool lex_read_list(LexReader* reader, int32_t head, size_t depth) {
                 BGL_LOG_E("invalid letter in lex file");
                 return false;
             }
-            if (cell.child == LEX_NONE || cell.child <= idx) {
+            if (cell.child == BGL_LEX_NONE || cell.child <= idx) {
                 BGL_LOG_E("invalid child in lex file");
                 return false;
             }
@@ -233,4 +294,8 @@ static bool lex_read_list(LexReader* reader, int32_t head, size_t depth) {
     }
 
     return true;
+}
+
+static bool lex_link_valid(const BglLexHeader* header, int32_t idx, int32_t link) {
+    return link > idx && (uint32_t)link < header->cell_count;
 }

@@ -92,7 +92,7 @@ static void test_solve_finds_every_spec_example_word(void) {
     }
 
     bgl_vec_destroy(&found);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -114,7 +114,7 @@ static void test_solve_excludes_unreachable_and_invalid_words(void) {
     CHECK(!found_words_contains(&found, "cat"));
 
     bgl_vec_destroy(&found);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -135,7 +135,7 @@ static void test_solve_on_grid_with_no_matches_returns_empty_list(void) {
     CHECK(found.size == 0);
 
     bgl_vec_destroy(&found);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -166,7 +166,7 @@ static void test_solve_with_qu_cell(void) {
     }
 
     bgl_vec_destroy(&found);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -261,7 +261,7 @@ static void test_solve_min_length_filters_short_words(void) {
     CHECK(six.size == 0);
     bgl_vec_destroy(&six);
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -284,7 +284,7 @@ static void test_solve_reports_a_word_once_even_with_several_paths(void) {
     }
 
     bgl_vec_destroy(&found);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -317,7 +317,7 @@ static void test_solve_on_non_square_grids(void) {
     bgl_vec_destroy(&found);
     bgl_grid_destroy(tallGrid);
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
 }
 
 /* --- the shared prefix buffer --------------------------------------------- */
@@ -332,7 +332,7 @@ static void test_solve_for_each_paths_spell_the_words(void) {
     CHECK(ctx.calls == 9);
     CHECK(ctx.inconsistent == 0);
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -347,7 +347,7 @@ static void test_solve_for_each_paths_spell_the_words_with_qu_cell(void) {
     CHECK(ctx.calls == 2); /* quai, qui */
     CHECK(ctx.inconsistent == 0);
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -370,7 +370,7 @@ static void test_solve_twice_gives_the_same_words(void) {
 
     bgl_vec_destroy(&first);
     bgl_vec_destroy(&second);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -396,7 +396,7 @@ static void test_solve_reports_the_dictionary_weight(void) {
     CHECK(found_words_count(&found, "JOUE") == 1);
 
     bgl_vec_destroy(&found);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -416,7 +416,7 @@ static void test_solve_for_each_stops_when_callback_returns_false(void) {
     CHECK(bgl_solve_for_each(grid, dict, 1, check_word_callback, &ctx));
     CHECK(ctx.calls == 4);
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -442,7 +442,7 @@ static void test_solve_respects_the_path_length_limit(void) {
     }
 
     bgl_vec_destroy(&found);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -464,7 +464,7 @@ static void test_solve_rejects_invalid_arguments(void) {
     bgl_log_unpause();
     CHECK(ctx.calls == 0);
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 

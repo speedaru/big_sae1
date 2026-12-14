@@ -46,7 +46,7 @@ int cli_cmd_solve(const CliArgs* args) {
 
     bgl_vec_destroy(&words);
 cleanup2:
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
 cleanup1:
     bgl_grid_destroy(grid);
 ret:

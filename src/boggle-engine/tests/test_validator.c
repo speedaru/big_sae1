@@ -80,7 +80,7 @@ static void test_word_not_in_dictionary_is_rejected(void) {
     /* "dog" is neither in the dictionary nor on the grid. */
     CHECK(!bgl_validate_word(grid, dict, "dog", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -92,7 +92,7 @@ static void test_word_letter_missing_from_grid_is_rejected(void) {
     /* "cot" is in the dictionary, but the grid has no 'o' at all. */
     CHECK(!bgl_validate_word(grid, dict, "cot", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -105,7 +105,7 @@ static void test_word_letters_present_but_not_adjacent_is_rejected(void) {
      * but 'r' (bottom-right corner) is not adjacent to 'a'. */
     CHECK(!bgl_validate_word(grid, dict, "car", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -122,7 +122,7 @@ static void test_valid_word_is_accepted_with_correct_path(void) {
     CHECK(path.positions[1].row == 0 && path.positions[1].col == 1); /* a */
     CHECK(path.positions[2].row == 0 && path.positions[2].col == 2); /* t */
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -137,7 +137,7 @@ static void test_no_repeat_cell_in_path(void) {
 
     CHECK(!bgl_validate_word(grid, dict, "cac", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -160,7 +160,7 @@ static void test_spec_example_accepted_words(void) {
     CHECK(bgl_validate_word(grid, dict, "liens", NULL));
     CHECK(bgl_validate_word(grid, dict, "lie", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -174,7 +174,7 @@ static void test_spec_example_rejected_word(void) {
 
     CHECK(!bgl_validate_word(grid, dict, "siens", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -204,7 +204,7 @@ static void test_qu_cell_counts_as_one_step(void) {
 
     CHECK(bgl_validate_word(grid, dict, "qui", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -217,7 +217,7 @@ static void test_qu_cell_is_never_a_lone_q(void) {
     CHECK(!bgl_validate_word(grid, dict, "QUE", NULL));
     CHECK(!bgl_validate_word(grid, dict, "QAI", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 
@@ -235,7 +235,7 @@ static void test_null_out_path_does_not_crash(void) {
 
     CHECK(bgl_validate_word(grid, dict, "cat", NULL));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
     bgl_grid_destroy(grid);
 }
 

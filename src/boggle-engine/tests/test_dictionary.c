@@ -26,7 +26,7 @@ static int double_eq(double a, double b) {
 static void test_load_valid_file(void) {
     BglDictionary* dict = open_fixture("dictionary_sample.txt");
     CHECK(dict != NULL);
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
 }
 
 static int file_exists(const char* path) {
@@ -50,55 +50,90 @@ static void test_build_missing_txt_writes_nothing(void) {
     CHECK(!file_exists("build_missing.lex"));
 }
 
-static void test_load_missing_lex_returns_null(void) {
-    CHECK(bgl_dict_load("does_not_exist.lex") == NULL);
+static void test_open_missing_lex_returns_null(void) {
+    CHECK(bgl_dict_open("does_not_exist.lex", BGL_DICT_ON_DISK) == NULL);
+    CHECK(bgl_dict_open("does_not_exist.lex", BGL_DICT_IN_MEMORY) == NULL);
 }
 
-static void test_contains(void) {
-    BglDictionary* dict = open_fixture("dictionary_sample.txt");
-    CHECK(dict != NULL);
-
-    CHECK(bgl_dict_contains_cstr(dict, "cat"));
-    CHECK(bgl_dict_contains_cstr(dict, "car"));
-    CHECK(bgl_dict_contains_cstr(dict, "cats"));
-    CHECK(bgl_dict_contains_cstr(dict, "dog"));
-    CHECK(!bgl_dict_contains_cstr(dict, "ca"));    /* prefix only, not a word */
-    CHECK(!bgl_dict_contains_cstr(dict, "mouse")); /* not in the fixture */
-
-    bgl_dict_destroy(dict);
+static void test_open_txt_returns_null(void) {
+    CHECK(bgl_dict_open(FIXTURE("dictionary_sample.txt"), BGL_DICT_ON_DISK) == NULL);
 }
 
-static void test_has_prefix(void) {
-    BglDictionary* dict = open_fixture("dictionary_sample.txt");
+static void test_lookup(BglDictMode mode) {
+    BglDictionary* dict = open_fixture_mode("dictionary_sample.txt", mode);
     CHECK(dict != NULL);
+    if (!dict) {
+        return;
+    }
 
-    CHECK(bgl_dict_has_prefix_cstr(dict, "ca"));
-    CHECK(bgl_dict_has_prefix_cstr(dict, "cat"));
-    CHECK(bgl_dict_has_prefix_cstr(dict, "d"));
-    CHECK(!bgl_dict_has_prefix_cstr(dict, "xyz"));
+    CHECK(bgl_dict_lookup_cstr(dict, "cat", NULL) == BGL_LOOKUP_WORD); /* also the prefix of cats */
+    CHECK(bgl_dict_lookup_cstr(dict, "car", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "CATS", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "dog", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "ca", NULL) == BGL_LOOKUP_PREFIX);
+    CHECK(bgl_dict_lookup_cstr(dict, "d", NULL) == BGL_LOOKUP_PREFIX);
+    CHECK(bgl_dict_lookup_cstr(dict, "mouse", NULL) == BGL_LOOKUP_ABSENT);
+    CHECK(bgl_dict_lookup_cstr(dict, "catz", NULL) == BGL_LOOKUP_ABSENT);
+    CHECK(bgl_dict_lookup_cstr(dict, "", NULL) == BGL_LOOKUP_ABSENT);
+    CHECK(bgl_dict_lookup_cstr(dict, "ca t", NULL) == BGL_LOOKUP_ABSENT);
+    CHECK(bgl_dict_lookup_str(dict, "CAT\0", 4, NULL) == BGL_LOOKUP_ABSENT); /* '\0' is not a letter */
+    CHECK(bgl_dict_lookup_str(dict, "CATALOG", 3, NULL) == BGL_LOOKUP_WORD);
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
 }
 
-static void test_word_weight(void) {
-    BglDictionary* dict = open_fixture("dictionary_sample.txt");
+static void test_lookup_weight(BglDictMode mode) {
+    BglDictionary* dict = open_fixture_mode("dictionary_sample.txt", mode);
     CHECK(dict != NULL);
+    if (!dict) {
+        return;
+    }
 
-    CHECK(double_eq(bgl_dict_word_weight_cstr(dict, "cat"), 2.5));
-    CHECK(double_eq(bgl_dict_word_weight_cstr(dict, "dog"), 4.0));
-    CHECK(double_eq(bgl_dict_word_weight_cstr(dict, "mouse"), 0.0)); /* not present */
+    double weight = -1.0;
+    CHECK(bgl_dict_lookup_cstr(dict, "cat", &weight) == BGL_LOOKUP_WORD);
+    CHECK(double_eq(weight, 2.5));
+    CHECK(bgl_dict_lookup_cstr(dict, "dog", &weight) == BGL_LOOKUP_WORD);
+    CHECK(double_eq(weight, 4.0));
+    CHECK(bgl_dict_lookup_cstr(dict, "ca", &weight) == BGL_LOOKUP_PREFIX);
+    CHECK(double_eq(weight, 0.0));
+    CHECK(bgl_dict_lookup_cstr(dict, "mouse", &weight) == BGL_LOOKUP_ABSENT);
+    CHECK(double_eq(weight, 0.0));
 
-    bgl_dict_destroy(dict);
+    bgl_dict_close(dict);
+}
+
+static void test_empty_dictionary(BglDictMode mode) {
+    FILE* file = fopen("empty_dictionary.txt", "wb");
+    CHECK(file != NULL);
+    if (!file) {
+        return;
+    }
+    fclose(file);
+
+    CHECK(bgl_dict_build("empty_dictionary.txt", "empty_dictionary.lex"));
+    BglDictionary* dict = bgl_dict_open("empty_dictionary.lex", mode);
+    CHECK(dict != NULL);
+    if (!dict) {
+        return;
+    }
+
+    CHECK(bgl_dict_lookup_cstr(dict, "a", NULL) == BGL_LOOKUP_ABSENT);
+    bgl_dict_close(dict);
 }
 
 int main(void) {
     test_load_valid_file();
     test_build_writes_lex();
     test_build_missing_txt_writes_nothing();
-    test_load_missing_lex_returns_null();
-    test_contains();
-    test_has_prefix();
-    test_word_weight();
+    test_open_missing_lex_returns_null();
+    test_open_txt_returns_null();
+
+    const BglDictMode modes[] = { BGL_DICT_ON_DISK, BGL_DICT_IN_MEMORY };
+    for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); i++) {
+        test_lookup(modes[i]);
+        test_lookup_weight(modes[i]);
+        test_empty_dictionary(modes[i]);
+    }
 
     if (g_failures == 0) {
         printf("all dictionary tests passed\n");

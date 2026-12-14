@@ -9,24 +9,27 @@
 // opaque handle
 typedef struct BglDictionary BglDictionary;
 
-// loads a .txt or .lex dictionary
-BGL_API BglDictionary* bgl_dict_load(const char* path);
+typedef enum {
+    BGL_DICT_ON_DISK, // keeps the file open and reads each cell when needed
+    BGL_DICT_IN_MEMORY, // reads every cell once when opening
+} BglDictMode;
 
-// writes the dictionary as a .lex file
-BGL_API bool bgl_dict_save(const BglDictionary* this, const char* path);
+typedef enum {
+    BGL_LOOKUP_ERROR,
+    BGL_LOOKUP_ABSENT,
+    BGL_LOOKUP_PREFIX, // not a word
+    BGL_LOOKUP_WORD,
+} BglLookup;
 
 // reads a .txt dictionary and writes it as a .lex file
 BGL_API bool bgl_dict_build(const char* txtPath, const char* lexPath);
 
-BGL_API void bgl_dict_destroy(BglDictionary* this);
+BGL_API BglDictionary* bgl_dict_open(const char* lexPath, BglDictMode mode);
 
-BGL_API bool bgl_dict_contains_cstr(const BglDictionary* this, const char* word);
-BGL_API bool bgl_dict_contains_str(const BglDictionary* this, const char* word, size_t len);
+BGL_API void bgl_dict_close(BglDictionary* this);
 
-BGL_API bool bgl_dict_has_prefix_cstr(const BglDictionary* this, const char* prefix);
-BGL_API bool bgl_dict_has_prefix_str(const BglDictionary* this, const char* prefix, size_t len);
-
-BGL_API double bgl_dict_word_weight_cstr(const BglDictionary* this, const char* word);
-BGL_API double bgl_dict_word_weight_str(const BglDictionary* this, const char* word, size_t len);
+// out_weight is optional
+BGL_API BglLookup bgl_dict_lookup_cstr(const BglDictionary* this, const char* word, double* out_weight);
+BGL_API BglLookup bgl_dict_lookup_str(const BglDictionary* this, const char* word, size_t len, double* out_weight);
 
 #endif /* BGL_DICTIONARY_H */
