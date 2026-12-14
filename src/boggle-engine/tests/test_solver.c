@@ -468,6 +468,31 @@ static void test_solve_rejects_invalid_arguments(void) {
     bgl_grid_destroy(grid);
 }
 
+/* --- corrupted dictionary -------------------------------------------------- */
+
+// the grid has an l, so the solver reads the corrupted L cell and must stop with an error
+static void test_solve_fails_on_a_corrupted_cell(BglDictMode mode) {
+    CHECK(write_corrupted_fixture("validator_dictionary.txt", "corrupted_validator.lex", 'L', corrupt_letter));
+
+    BglDictionary* dict = bgl_dict_open("corrupted_validator.lex", mode);
+    CHECK(dict != NULL);
+    if (!dict) {
+        return;
+    }
+
+    BglGrid* grid = make_spec_grid();
+    CheckContext ctx = { .grid = grid };
+
+    bgl_log_pause();
+    CHECK(!bgl_solve_for_each(grid, dict, 1, check_word_callback, &ctx));
+    BglVector found = bgl_solve(grid, dict, 1);
+    CHECK(!bgl_vec_valid(&found));
+    bgl_log_unpause();
+
+    bgl_dict_close(dict);
+    bgl_grid_destroy(grid);
+}
+
 static void test_memory_leaks(size_t previousBytes) {
     /* if allocated bytes differ it means something is leaking memory */
     CHECK(bgl_alloc_bytes_allocated() == previousBytes);
@@ -494,6 +519,8 @@ int main(void) {
     test_solve_for_each_stops_when_callback_returns_false();
     test_solve_respects_the_path_length_limit();
     test_solve_rejects_invalid_arguments();
+    test_solve_fails_on_a_corrupted_cell(BGL_DICT_ON_DISK);
+    test_solve_fails_on_a_corrupted_cell(BGL_DICT_IN_MEMORY);
     test_memory_leaks(previousBytes);
 
     if (g_failures == 0) {

@@ -3,6 +3,8 @@
 #include <math.h>
 #include <stdio.h>
 
+#include <boggle/log.h>
+
 #include "test_helpers.h"
 
 static int g_failures = 0;
@@ -121,6 +123,51 @@ static void test_empty_dictionary(BglDictMode mode) {
     bgl_dict_close(dict);
 }
 
+static void test_open_truncated_lex_returns_null(BglDictMode mode) {
+    CHECK(bgl_dict_build(FIXTURE("dictionary_sample.txt"), "truncated_sample.lex"));
+
+    char* data = NULL;
+    size_t size = 0;
+    CHECK(bgl_read_file("truncated_sample.lex", &data, &size));
+    if (!data) {
+        return;
+    }
+
+    // the header says more cells than the file holds
+    bgl_log_pause();
+    CHECK(bgl_write_file("truncated_sample.lex", data, size - 1));
+    CHECK(bgl_dict_open("truncated_sample.lex", mode) == NULL);
+
+    // not even a full header
+    CHECK(bgl_write_file("truncated_sample.lex", data, 3));
+    CHECK(bgl_dict_open("truncated_sample.lex", mode) == NULL);
+    bgl_log_unpause();
+
+    BGL_FREE(data);
+}
+
+static void test_corrupted_cell_found_at_lookup(BglDictMode mode, CorruptCellFn corrupt) {
+    // only MIEL goes through the L cell
+    CHECK(write_corrupted_fixture("dictionary_sample.txt", "corrupted_sample.lex", 'L', corrupt));
+
+    BglDictionary* dict = bgl_dict_open("corrupted_sample.lex", mode);
+    CHECK(dict != NULL);
+    if (!dict) {
+        return;
+    }
+
+    bgl_log_pause();
+    CHECK(bgl_dict_lookup_cstr(dict, "MIEL", NULL) == BGL_LOOKUP_ERROR);
+    bgl_log_unpause();
+
+    // the rest of the dictionary still works
+    CHECK(bgl_dict_lookup_cstr(dict, "CAT", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "DOG", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "MI", NULL) == BGL_LOOKUP_PREFIX);
+
+    bgl_dict_close(dict);
+}
+
 int main(void) {
     test_load_valid_file();
     test_build_writes_lex();
@@ -133,6 +180,10 @@ int main(void) {
         test_lookup(modes[i]);
         test_lookup_weight(modes[i]);
         test_empty_dictionary(modes[i]);
+        test_open_truncated_lex_returns_null(modes[i]);
+        test_corrupted_cell_found_at_lookup(modes[i], corrupt_letter);
+        test_corrupted_cell_found_at_lookup(modes[i], corrupt_child_out_of_range);
+        test_corrupted_cell_found_at_lookup(modes[i], corrupt_sibling_loop);
     }
 
     if (g_failures == 0) {

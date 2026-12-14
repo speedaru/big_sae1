@@ -130,6 +130,7 @@ add_executable(test_dictionary
 target_link_libraries(test_dictionary PRIVATE boggle)
 target_compile_definitions(test_dictionary PRIVATE
     BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
 )
 add_test(NAME dictionary COMMAND test_dictionary)
 
@@ -139,6 +140,7 @@ add_executable(test_validator
 target_link_libraries(test_validator PRIVATE boggle)
 target_compile_definitions(test_validator PRIVATE
     BGL_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures"
+    $<$<CONFIG:Debug>:BGL_HOOK_ALLOC>
 )
 add_test(NAME validator COMMAND test_validator)
 
