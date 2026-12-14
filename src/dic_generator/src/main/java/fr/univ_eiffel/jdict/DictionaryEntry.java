@@ -1,7 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.util.List;
-import java.util.Map;
+import module java.base;
 
 // one line of the definitions file
 public record DictionaryEntry(String title, Map<String, List<String>> definitions) { }

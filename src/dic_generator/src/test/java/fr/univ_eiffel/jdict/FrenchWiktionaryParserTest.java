@@ -21,7 +21,12 @@ class FrenchWiktionaryParserTest {
     @BeforeAll
     static void readSample() throws IOException, XMLStreamException {
         try (InputStream in = FrenchWiktionaryParserTest.class.getResourceAsStream("/wiktionary_sample.xml")) {
-            new DumpReader().readPages(in, page -> SAMPLE_TEXTS.put(page.title(), page.text()));
+            try (DumpReader dump = new DumpReader(in)) {
+                WikiPage page;
+                while ((page = dump.nextPage()) != null) {
+                    SAMPLE_TEXTS.put(page.title(), page.text());
+                }
+            }
         }
     }
 

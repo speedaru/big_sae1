@@ -33,7 +33,7 @@ class CompressedDictionaryTest {
 
     private void build(String name, EntryCodec codec) throws IOException, XMLStreamException {
         try (InputStream in = getClass().getResourceAsStream("/wiktionary_sample.xml")) {
-            new DictionaryMaker("fr", new FrenchWiktionaryParser(), codec).build(in, definitions(name), index(name));
+            new DictionaryMaker(Language.FRENCH, codec).build(in, definitions(name), index(name));
         }
     }
 
@@ -42,10 +42,10 @@ class CompressedDictionaryTest {
         build("compressed", new CompressedEntryCodec(new JsonEntryCodec()));
         build("plain", new JsonEntryCodec());
 
-        Map<String, String> header = DefinitionsHeader.read(definitions("compressed"));
-        assertEquals("zlib", header.get("compression"));
-        assertEquals("fr", header.get("language"));
-        assertNull(DefinitionsHeader.read(definitions("plain")).get("compression"));
+        DefinitionsHeader header = DefinitionsHeader.read(definitions("compressed"));
+        assertEquals("zlib", header.compression());
+        assertEquals("fr", header.language());
+        assertNull(DefinitionsHeader.read(definitions("plain")).compression());
     }
 
     @Test

@@ -1,9 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import module java.base;
 
 public final class FrenchWiktionaryParser implements DefinitionParser {
     private static final String FRENCH_SECTION = "{{langue|fr}}";
@@ -35,12 +32,19 @@ public final class FrenchWiktionaryParser implements DefinitionParser {
             else if (currentType != null && line.startsWith(DEFINITION_PREFIX)) {
                 String definition = line.substring(DEFINITION_PREFIX.length()).trim();
                 if (!definition.isEmpty()) {
-                    definitions.computeIfAbsent(currentType, type -> new ArrayList<>()).add(definition);
+                    add(definitions, currentType, definition);
                 }
             }
         }
 
         return definitions;
+    }
+
+    private static void add(Map<String, List<String>> definitions, String type, String definition) {
+        if (!definitions.containsKey(type)) {
+            definitions.put(type, new ArrayList<>());
+        }
+        definitions.get(type).add(definition);
     }
 
     // "{{S|nom|fr|num=1}}" returns "nom". null when it is not a french word type section

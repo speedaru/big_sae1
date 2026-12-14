@@ -1,11 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import module java.base;
 
 public final class EnglishWiktionaryParser implements DefinitionParser {
     private static final String ENGLISH_SECTION = "English";
@@ -41,12 +36,19 @@ public final class EnglishWiktionaryParser implements DefinitionParser {
             else if (currentType != null) {
                 String definition = definitionOf(line);
                 if (!definition.isEmpty()) {
-                    definitions.computeIfAbsent(currentType, type -> new ArrayList<>()).add(definition);
+                    add(definitions, currentType, definition);
                 }
             }
         }
 
         return definitions;
+    }
+
+    private static void add(Map<String, List<String>> definitions, String type, String definition) {
+        if (!definitions.containsKey(type)) {
+            definitions.put(type, new ArrayList<>());
+        }
+        definitions.get(type).add(definition);
     }
 
     // "Proper noun" returns "proper noun". null when it is not a word type section

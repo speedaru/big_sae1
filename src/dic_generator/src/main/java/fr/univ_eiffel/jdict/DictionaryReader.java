@@ -1,9 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.Closeable;
-import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.nio.file.Path;
+import module java.base;
 
 public final class DictionaryReader implements Closeable {
     private final IndexReader index;
@@ -11,7 +8,7 @@ public final class DictionaryReader implements Closeable {
     private final EntryCodec codec;
 
     public DictionaryReader(Path definitionsFile, Path indexFile, EntryCodec codec) throws IOException {
-        this.codec = codec;
+        this.codec = Objects.requireNonNull(codec);
         this.index = new IndexReader(indexFile);
 
         try {
@@ -25,8 +22,8 @@ public final class DictionaryReader implements Closeable {
 
     // the codec is chosen from the header of the definitions file
     public static DictionaryReader open(Path definitionsFile, Path indexFile) throws IOException {
-        String compression = DefinitionsHeader.read(definitionsFile).get("compression");
-        return new DictionaryReader(definitionsFile, indexFile, EntryCodecs.forCompression(compression));
+        String compression = DefinitionsHeader.read(definitionsFile).compression();
+        return new DictionaryReader(definitionsFile, indexFile, EntryCodec.fromCompression(compression));
     }
 
     public int count() {

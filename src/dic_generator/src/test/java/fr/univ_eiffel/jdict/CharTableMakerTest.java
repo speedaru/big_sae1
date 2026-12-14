@@ -34,7 +34,7 @@ class CharTableMakerTest {
 
     private void buildSample() throws IOException, XMLStreamException {
         try (InputStream in = getClass().getResourceAsStream("/wiktionary_sample.xml")) {
-            new DictionaryMaker("fr", new FrenchWiktionaryParser(), new JsonEntryCodec())
+            new DictionaryMaker(Language.FRENCH, new JsonEntryCodec())
                     .build(in, dir.resolve("definitions.dict"), dir.resolve("definitions.index"));
         }
     }
@@ -118,7 +118,7 @@ class CharTableMakerTest {
         String xml = "<mediawiki><page><title>a</title><ns>0</ns><revision><text>"
                 + "== {{langue|fr}} ==\n=== {{S|nom|fr}} ===\n# {{zzzzzz|zzzzzz}} [[zzzzzz|b]]"
                 + "</text></revision></page></mediawiki>";
-        new DictionaryMaker("fr", new FrenchWiktionaryParser(), new JsonEntryCodec())
+        new DictionaryMaker(Language.FRENCH, new JsonEntryCodec())
                 .build(new java.io.ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)),
                         dir.resolve("definitions.dict"), dir.resolve("definitions.index"));
 

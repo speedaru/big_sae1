@@ -23,7 +23,7 @@ class NormalizedExtractorTest {
     @TempDir
     Path dir;
 
-    private final NormalizedExtractor extractor = new NormalizedExtractor(Languages.FRENCH.isAbbreviation());
+    private final NormalizedExtractor extractor = new NormalizedExtractor(Language.FRENCH);
 
     private Path definitions() {
         return dir.resolve("definitions.dict");
@@ -35,7 +35,7 @@ class NormalizedExtractorTest {
 
     private void buildSample() throws IOException, XMLStreamException {
         try (InputStream in = getClass().getResourceAsStream("/wiktionary_sample.xml")) {
-            new DictionaryMaker("fr", new FrenchWiktionaryParser(), new JsonEntryCodec()).build(in, definitions(), index());
+            new DictionaryMaker(Language.FRENCH, new JsonEntryCodec()).build(in, definitions(), index());
         }
     }
 
@@ -51,7 +51,7 @@ class NormalizedExtractorTest {
         }
         xml.append("</mediawiki>");
 
-        new DictionaryMaker("fr", new FrenchWiktionaryParser(), new JsonEntryCodec())
+        new DictionaryMaker(Language.FRENCH, new JsonEntryCodec())
                 .build(new ByteArrayInputStream(xml.toString().getBytes(StandardCharsets.UTF_8)), definitions(), index());
     }
 
@@ -68,7 +68,7 @@ class NormalizedExtractorTest {
         }
         xml.append("</mediawiki>");
 
-        new DictionaryMaker("fr", new FrenchWiktionaryParser(), new JsonEntryCodec())
+        new DictionaryMaker(Language.FRENCH, new JsonEntryCodec())
                 .build(new ByteArrayInputStream(xml.toString().getBytes(StandardCharsets.UTF_8)), definitions(), index());
     }
 

@@ -1,9 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.ByteArrayOutputStream;
-import java.util.zip.DataFormatException;
-import java.util.zip.Deflater;
-import java.util.zip.Inflater;
+import module java.base;
 
 public final class ZlibCodec {
     private static final int BUFFER_SIZE = 4096;

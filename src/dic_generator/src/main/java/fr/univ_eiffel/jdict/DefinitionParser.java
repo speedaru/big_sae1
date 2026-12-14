@@ -1,7 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.util.List;
-import java.util.Map;
+import module java.base;
 
 // one implementation per wiktionary language
 public interface DefinitionParser {

@@ -1,12 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.function.ToIntFunction;
+import module java.base;
 
 public final class DictionarySearcher {
     private static final String YAML_PREFIX = "yaml:";
@@ -21,24 +15,28 @@ public final class DictionarySearcher {
     private final TitleOrder order = new TitleOrder();
 
     public DictionarySearcher(DictionaryReader reader) {
-        this.reader = reader;
+        this.reader = Objects.requireNonNull(reader);
+    }
+
+    // an uppercase query is a normalized form, it matches every title with that form
+    private static boolean isNormalizedForm(String query) {
+        return query.equals(query.toUpperCase(Locale.ROOT));
+    }
+
+    private int compareToQuery(String title, String query, boolean normalizedForm) {
+        if (normalizedForm) {
+            return TitleOrder.sortKey(title).compareTo(query);
+        }
+        return order.compare(title, query);
     }
 
     public List<DictionaryEntry> search(String query) throws IOException {
-        boolean normalizedForm = query.equals(query.toUpperCase(Locale.ROOT));
+        boolean normalizedForm = isNormalizedForm(query);
 
-        ToIntFunction<String> compareToQuery;
-        if (normalizedForm) {
-            compareToQuery = title -> TitleOrder.sortKey(title).compareTo(query);
-        }
-        else {
-            compareToQuery = title -> order.compare(title, query);
-        }
-
-        List<DictionaryEntry> found = new ArrayList<>();
-        for (int i = firstNotBefore(compareToQuery); i < reader.count(); i++) {
+        var found = new ArrayList<DictionaryEntry>();
+        for (int i = firstNotBefore(query, normalizedForm); i < reader.count(); i++) {
             DictionaryEntry entry = reader.get(i);
-            if (compareToQuery.applyAsInt(entry.title()) != 0) {
+            if (compareToQuery(entry.title(), query, normalizedForm) != 0) {
                 break;
             }
             found.add(entry);
@@ -52,11 +50,11 @@ public final class DictionarySearcher {
             return false;
         }
 
-        boolean normalizedForm = query.equals(query.toUpperCase(Locale.ROOT));
+        boolean normalizedForm = isNormalizedForm(query);
         String key = TitleOrder.sortKey(query);
 
         // the titles whose key starts with the same letters follow each other
-        for (int i = firstNotBefore(title -> TitleOrder.sortKey(title).compareTo(key)); i < reader.count(); i++) {
+        for (int i = firstNotBefore(key, true); i < reader.count(); i++) {
             String title = reader.get(i).title();
             if (!TitleOrder.sortKey(title).startsWith(key)) {
                 break;
@@ -69,13 +67,13 @@ public final class DictionarySearcher {
     }
 
     // binary search for the position of the first title that is not before the query
-    private int firstNotBefore(ToIntFunction<String> compareToQuery) throws IOException {
+    private int firstNotBefore(String query, boolean normalizedForm) throws IOException {
         int low = 0;
         int high = reader.count();
 
         while (low < high) {
             int middle = (low + high) / 2;
-            if (compareToQuery.applyAsInt(reader.get(middle).title()) < 0) {
+            if (compareToQuery(reader.get(middle).title(), query, normalizedForm) < 0) {
                 low = middle + 1;
             }
             else {

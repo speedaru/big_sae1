@@ -1,7 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.util.Locale;
-import java.util.Set;
+import module java.base;
 
 // definitions that start with templates such as {{sigle|fr}} are abbreviations
 public final class AbbreviationTemplates {
@@ -9,7 +8,7 @@ public final class AbbreviationTemplates {
 
     // lowercase template names
     public AbbreviationTemplates(Set<String> names) {
-        this.names = names;
+        this.names = Objects.requireNonNull(names);
     }
 
     public boolean isAbbreviation(String definition) {

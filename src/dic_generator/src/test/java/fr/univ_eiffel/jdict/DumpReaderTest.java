@@ -15,19 +15,26 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DumpReaderTest {
-    private final DumpReader reader = new DumpReader();
+    private List<WikiPage> read(InputStream xml) throws XMLStreamException {
+        List<WikiPage> pages = new ArrayList<>();
+        try (DumpReader reader = new DumpReader(xml)) {
+            WikiPage page;
+            while ((page = reader.nextPage()) != null) {
+                pages.add(page);
+            }
+        }
+        return pages;
+    }
 
     private List<WikiPage> read(String xml) throws XMLStreamException {
-        List<WikiPage> pages = new ArrayList<>();
-        reader.readPages(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)), pages::add);
-        return pages;
+        return read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
     void readsOnlyTheWordPagesOfTheSample() throws IOException, XMLStreamException {
-        List<WikiPage> pages = new ArrayList<>();
+        List<WikiPage> pages;
         try (InputStream in = getClass().getResourceAsStream("/wiktionary_sample.xml")) {
-            reader.readPages(in, pages::add);
+            pages = read(in);
         }
 
         List<String> titles = pages.stream().map(WikiPage::title).toList();
@@ -37,9 +44,9 @@ class DumpReaderTest {
 
     @Test
     void keepsTheMediaWikiTextOfAPage() throws IOException, XMLStreamException {
-        List<WikiPage> pages = new ArrayList<>();
+        List<WikiPage> pages;
         try (InputStream in = getClass().getResourceAsStream("/wiktionary_sample.xml")) {
-            reader.readPages(in, pages::add);
+            pages = read(in);
         }
 
         String text = pages.get(0).text();

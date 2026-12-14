@@ -1,6 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.nio.file.Path;
+import module java.base;
 
 // the "definitions" or "compressed:definitions" argument of the programs
 public record DictionaryName(String base, boolean compressed) {

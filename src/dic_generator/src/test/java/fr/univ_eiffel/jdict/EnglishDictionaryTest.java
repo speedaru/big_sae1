@@ -47,7 +47,7 @@ class EnglishDictionaryTest {
     Path dir;
 
     private void build() throws IOException, XMLStreamException {
-        new DictionaryMaker("en", Languages.ENGLISH.parser(), new JsonEntryCodec()).build(
+        new DictionaryMaker(Language.ENGLISH, new JsonEntryCodec()).build(
                 new ByteArrayInputStream(XML.getBytes(StandardCharsets.UTF_8)),
                 dir.resolve("definitions.dict"), dir.resolve("definitions.index"));
     }
@@ -73,7 +73,7 @@ class EnglishDictionaryTest {
     void headerNamesTheLanguage() throws IOException, XMLStreamException {
         build();
 
-        assertEquals("en", DefinitionsHeader.read(dir.resolve("definitions.dict")).get("language"));
+        assertEquals("en", DefinitionsHeader.read(dir.resolve("definitions.dict")).language());
     }
 
     @Test

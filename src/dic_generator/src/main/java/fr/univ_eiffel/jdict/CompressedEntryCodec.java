@@ -1,7 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.IOException;
-import java.util.zip.DataFormatException;
+import module java.base;
 
 // compresses what another codec produces
 public final class CompressedEntryCodec implements EntryCodec {
@@ -11,7 +10,7 @@ public final class CompressedEntryCodec implements EntryCodec {
     private final ZlibCodec zlib = new ZlibCodec();
 
     public CompressedEntryCodec(EntryCodec inner) {
-        this.inner = inner;
+        this.inner = Objects.requireNonNull(inner);
     }
 
     @Override

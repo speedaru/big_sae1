@@ -20,12 +20,8 @@ class DefinitionsWriterTest {
 
     private final JsonEntryCodec codec = new JsonEntryCodec();
 
-    private static Map<String, String> header() {
-        Map<String, String> header = new LinkedHashMap<>();
-        header.put("description", "definition file");
-        header.put("created_on", "20261014T145610Z");
-        header.put("language", "fr");
-        return header;
+    private static DefinitionsHeader header() {
+        return new DefinitionsHeader("definition file", "20261014T145610Z", "fr", null);
     }
 
     private static DictionaryEntry entry(String title) {

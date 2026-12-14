@@ -1,8 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import module java.base;
 
 // counts how often the words of a list appear in a text
 public final class CorpusCounter {
@@ -12,7 +10,7 @@ public final class CorpusCounter {
     private long highest = 0;
 
     public CorpusCounter(Set<String> words) {
-        this.words = words;
+        this.words = Objects.requireNonNull(words);
     }
 
     public void addLine(String line) {
@@ -20,7 +18,9 @@ public final class CorpusCounter {
             // same normalization as the words of the list
             String word = WordNormalizer.normalize(TitleOrder.sortKey(rawWord));
             if (word != null && words.contains(word)) {
-                highest = Math.max(highest, counts.merge(word, 1L, Long::sum));
+                long count = counts.getOrDefault(word, 0L) + 1;
+                counts.put(word, count);
+                highest = Math.max(highest, count);
             }
         }
     }

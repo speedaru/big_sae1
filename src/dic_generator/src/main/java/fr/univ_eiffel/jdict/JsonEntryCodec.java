@@ -1,9 +1,8 @@
 package fr.univ_eiffel.jdict;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import module java.base;
 
-import java.io.IOException;
-import java.util.Arrays;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 // one JSON object per line
 public final class JsonEntryCodec implements EntryCodec {
@@ -20,5 +19,10 @@ public final class JsonEntryCodec implements EntryCodec {
     @Override
     public DictionaryEntry decode(byte[] data) throws IOException {
         return mapper.readValue(data, DictionaryEntry.class);
+    }
+
+    @Override
+    public String compression() {
+        return null;
     }
 }

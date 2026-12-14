@@ -1,29 +1,30 @@
 package fr.univ_eiffel.jdict;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import module java.base;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Map;
-
 // the first line of a definitions file
-public final class DefinitionsHeader {
-    private DefinitionsHeader() { }
-
-    public static Map<String, String> read(Path definitionsFile) throws IOException {
-        ByteArrayOutputStream line = new ByteArrayOutputStream();
-        try (InputStream in = new BufferedInputStream(Files.newInputStream(definitionsFile))) {
-            int b;
-            while ((b = in.read()) != -1 && b != '\n') {
-                line.write(b);
+@JsonPropertyOrder({"description", "created_on", "language", "compression"})
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record DefinitionsHeader(
+        String description,
+        @JsonProperty("created_on") String createdOn,
+        String language,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String compression
+) {
+    public static DefinitionsHeader read(Path definitionsFile) throws IOException {
+        try (var file = new RandomAccessFile(definitionsFile.toFile(), "r")) {
+            // readLine only handles ASCII, which is enough for the header
+            String line = file.readLine();
+            if (line == null) {
+                throw new IOException("empty definitions file: " + definitionsFile);
             }
+            return new ObjectMapper().readValue(line, DefinitionsHeader.class);
         }
-
-        return new ObjectMapper().readValue(line.toByteArray(), new TypeReference<>() { });
     }
 }

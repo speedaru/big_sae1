@@ -41,8 +41,8 @@ class CompressedEntryCodecTest {
 
     @Test
     void picksTheCodecFromTheHeaderValue() throws IOException {
-        assertTrue(EntryCodecs.forCompression(null) instanceof JsonEntryCodec);
-        assertTrue(EntryCodecs.forCompression("zlib") instanceof CompressedEntryCodec);
-        assertThrows(IOException.class, () -> EntryCodecs.forCompression("lzma"));
+        assertTrue(EntryCodec.fromCompression(null) instanceof JsonEntryCodec);
+        assertTrue(EntryCodec.fromCompression("zlib") instanceof CompressedEntryCodec);
+        assertThrows(IOException.class, () -> EntryCodec.fromCompression("lzma"));
     }
 }

@@ -1,12 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.BufferedOutputStream;
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.SortedMap;
-import java.util.TreeMap;
+import module java.base;
 
 // letter frequencies of a dictionary in the file format of the game engine
 public final class CharTableMaker {
@@ -43,8 +37,8 @@ public final class CharTableMaker {
     }
 
     // grid cell to a positive weight
-    public SortedMap<String, Integer> weights(LetterCounter counter) {
-        SortedMap<String, Long> cells = new TreeMap<>();
+    public TreeMap<String, Integer> weights(LetterCounter counter) {
+        var cells = new TreeMap<String, Long>();
         for (char letter = 'A'; letter <= 'Z'; letter++) {
             cells.put(String.valueOf(letter), counter.count(letter));
         }
@@ -57,9 +51,9 @@ public final class CharTableMaker {
 
             // a digram is one cell
             long digramCount = counter.pairCount(first, second);
-            cells.merge("" + first + second, digramCount, Long::sum);
-            cells.merge(String.valueOf(first), -digramCount, Long::sum);
-            cells.merge(String.valueOf(second), -digramCount, Long::sum);
+            add(cells, "" + first + second, digramCount);
+            add(cells, String.valueOf(first), -digramCount);
+            add(cells, String.valueOf(second), -digramCount);
         }
 
         long total = 0;
@@ -67,7 +61,7 @@ public final class CharTableMaker {
             total += Math.max(count, 0);
         }
 
-        SortedMap<String, Integer> weights = new TreeMap<>();
+        var weights = new TreeMap<String, Integer>();
         for (Map.Entry<String, Long> cell : cells.entrySet()) {
             if (cell.getValue() > 0) {
                 long weight = Math.round((double) cell.getValue() * TOTAL_WEIGHT / total);
@@ -75,6 +69,10 @@ public final class CharTableMaker {
             }
         }
         return weights;
+    }
+
+    private static void add(Map<String, Long> cells, String cell, long amount) {
+        cells.put(cell, cells.getOrDefault(cell, 0L) + amount);
     }
 
     private char mostFrequentFollower(LetterCounter counter, char letter) {
@@ -109,7 +107,7 @@ public final class CharTableMaker {
 
         try (DictionaryReader reader = DictionaryReader.open(name.definitionsFile(), name.indexFile())) {
             CharTableMaker maker = new CharTableMaker();
-            SortedMap<String, Integer> weights = maker.weights(maker.count(reader));
+            TreeMap<String, Integer> weights = maker.weights(maker.count(reader));
             if (weights.isEmpty()) {
                 err.println("no letters found in the dictionary");
                 return 1;

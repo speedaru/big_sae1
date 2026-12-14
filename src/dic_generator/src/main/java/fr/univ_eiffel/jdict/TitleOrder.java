@@ -1,8 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.text.Normalizer;
-import java.util.Comparator;
-import java.util.Locale;
+import module java.base;
 
 // normalized form first, then the plain String order
 public final class TitleOrder implements Comparator<String> {

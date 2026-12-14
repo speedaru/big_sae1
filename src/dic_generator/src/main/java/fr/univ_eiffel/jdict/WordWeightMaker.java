@@ -1,18 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.BufferedOutputStream;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.charset.MalformedInputException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
+import module java.base;
 
 // adds to a word list the weights found in a text, in the dictionary format of the game engine
 public final class WordWeightMaker {

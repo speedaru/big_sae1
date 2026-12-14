@@ -34,7 +34,7 @@ class DictionarySearcherTest {
         definitions = dir.resolve("definitions.dict");
         index = dir.resolve("definitions.index");
 
-        DictionaryMaker maker = new DictionaryMaker("fr", new FrenchWiktionaryParser(), new JsonEntryCodec());
+        DictionaryMaker maker = new DictionaryMaker(Language.FRENCH, new JsonEntryCodec());
         try (InputStream in = DictionarySearcherTest.class.getResourceAsStream("/wiktionary_sample.xml")) {
             maker.build(in, definitions, index);
         }
@@ -105,8 +105,7 @@ class DictionarySearcherTest {
 
         int size = 1000;
         List<IndexEntry> ranges = new ArrayList<>();
-        Map<String, String> header = new LinkedHashMap<>();
-        header.put("language", "fr");
+        var header = new DefinitionsHeader("definition file", "20261014T145610Z", "fr", null);
         try (DefinitionsWriter writer = new DefinitionsWriter(bigDefinitions, header, codec)) {
             for (int i = 0; i < size; i++) {
                 String title = String.format("mot%04d", i);
@@ -126,6 +125,11 @@ class DictionarySearcherTest {
             public DictionaryEntry decode(byte[] data) throws IOException {
                 decodes[0]++;
                 return codec.decode(data);
+            }
+
+            @Override
+            public String compression() {
+                return null;
             }
         };
 

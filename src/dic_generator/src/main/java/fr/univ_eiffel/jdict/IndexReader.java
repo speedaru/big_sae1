@@ -1,10 +1,6 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.Closeable;
-import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
+import module java.base;
 
 public final class IndexReader implements Closeable {
     private static final int ENTRY_SIZE = 8;

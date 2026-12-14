@@ -1,10 +1,10 @@
 package fr.univ_eiffel.jdict;
 
+import module java.base;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
-
-import java.io.IOException;
 
 public final class EntryFormatter {
     private final ObjectMapper json = new ObjectMapper();

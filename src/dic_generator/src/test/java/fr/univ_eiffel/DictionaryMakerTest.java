@@ -1,7 +1,7 @@
 package fr.univ_eiffel;
 
 import fr.univ_eiffel.jdict.DictionaryEntry;
-import fr.univ_eiffel.jdict.FrenchWiktionaryParser;
+import fr.univ_eiffel.jdict.Language;
 import fr.univ_eiffel.jdict.IndexEntry;
 import fr.univ_eiffel.jdict.IndexReader;
 import fr.univ_eiffel.jdict.JsonEntryCodec;
@@ -31,7 +31,7 @@ class DictionaryMakerTest {
     Path dir;
 
     private final JsonEntryCodec codec = new JsonEntryCodec();
-    private final DictionaryMaker maker = new DictionaryMaker("fr", new FrenchWiktionaryParser(), codec);
+    private final DictionaryMaker maker = new DictionaryMaker(Language.FRENCH, codec);
 
     private Path definitions() {
         return dir.resolve("definitions.dict");

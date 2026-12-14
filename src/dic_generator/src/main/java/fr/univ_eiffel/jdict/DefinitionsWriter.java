@@ -1,14 +1,8 @@
 package fr.univ_eiffel.jdict;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import module java.base;
 
-import java.io.BufferedOutputStream;
-import java.io.Closeable;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Map;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 // header line, then the list of entries
 public final class DefinitionsWriter implements Closeable {
@@ -16,9 +10,10 @@ public final class DefinitionsWriter implements Closeable {
     private final EntryCodec codec;
     private long position = 0;
 
-    public DefinitionsWriter(Path file, Map<String, String> header, EntryCodec codec) throws IOException {
+    public DefinitionsWriter(Path file, DefinitionsHeader header, EntryCodec codec) throws IOException {
+        Objects.requireNonNull(header);
+        this.codec = Objects.requireNonNull(codec);
         this.out = new BufferedOutputStream(Files.newOutputStream(file));
-        this.codec = codec;
 
         byte[] json = new ObjectMapper().writeValueAsBytes(header);
         write(json);

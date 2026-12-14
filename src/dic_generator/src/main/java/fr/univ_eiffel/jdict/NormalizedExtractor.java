@@ -1,25 +1,17 @@
 package fr.univ_eiffel.jdict;
 
-import java.io.BufferedOutputStream;
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
-import java.util.function.Predicate;
+import module java.base;
 
 // extract the sorted words in the dictionary for the game engine
 public final class NormalizedExtractor {
-    private final Predicate<String> isAbbreviation;
+    private final Language language;
 
-    public NormalizedExtractor(Predicate<String> isAbbreviation) {
-        this.isAbbreviation = isAbbreviation;
+    public NormalizedExtractor(Language language) {
+        this.language = Objects.requireNonNull(language);
     }
 
-    public SortedSet<String> extract(DictionaryReader reader, Set<String> wordTypes) throws IOException {
-        SortedSet<String> words = new TreeSet<>();
+    public TreeSet<String> extract(DictionaryReader reader, Set<String> wordTypes) throws IOException {
+        var words = new TreeSet<String>();
 
         for (int i = 0; i < reader.count(); i++) {
             DictionaryEntry entry = reader.get(i);
@@ -53,7 +45,7 @@ public final class NormalizedExtractor {
     private boolean onlyAbbreviations(DictionaryEntry entry) {
         for (var definitions : entry.definitions().values()) {
             for (String definition : definitions) {
-                if (!isAbbreviation.test(definition)) {
+                if (!language.isAbbreviation(definition)) {
                     return false;
                 }
             }
@@ -101,16 +93,15 @@ public final class NormalizedExtractor {
         DictionaryName name = DictionaryName.parse(args[0]);
 
         try (DictionaryReader reader = DictionaryReader.open(name.definitionsFile(), name.indexFile())) {
-            String code = DefinitionsHeader.read(name.definitionsFile()).get("language");
-            Language language = Languages.find(code).orElseThrow(() -> new IOException("unsupported language: " + code));
+            Language language = Language.fromCode(DefinitionsHeader.read(name.definitionsFile()).language());
 
-            for (String word : new NormalizedExtractor(language.isAbbreviation()).extract(reader, wordTypes)) {
+            for (String word : new NormalizedExtractor(language).extract(reader, wordTypes)) {
                 out.print(word + "\n");
             }
             out.flush();
             return 0;
         }
-        catch (IOException e) {
+        catch (IOException | IllegalArgumentException e) {
             err.println("error: " + e.getMessage());
             return 1;
         }
