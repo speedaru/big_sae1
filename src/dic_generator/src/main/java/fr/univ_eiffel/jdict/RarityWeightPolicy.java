@@ -1,8 +1,7 @@
 package fr.univ_eiffel.jdict;
 
 // 1 - 2 most frequent to least frequent
-public class RarityWeightPolicy implements WeightPolicy {
-    @Override
+public class RarityWeightPolicy {
     public double weight(long occurrences, long highestOccurrences) {
         return 2.0 - Math.log1p(occurrences) / Math.log1p(highestOccurrences);
     }

@@ -10,14 +10,7 @@ public class DictionaryReader implements Closeable {
     public DictionaryReader(Path definitionsFile, Path indexFile, EntryCodec codec) throws IOException {
         this.codec = Objects.requireNonNull(codec);
         this.index = new IndexReader(indexFile);
-
-        try {
-            this.definitions = new RandomAccessFile(definitionsFile.toFile(), "r");
-        }
-        catch (IOException e) {
-            index.close();
-            throw e;
-        }
+        this.definitions = new RandomAccessFile(definitionsFile.toFile(), "r");
     }
 
     // the codec is chosen from the header of the definitions file
@@ -41,11 +34,7 @@ public class DictionaryReader implements Closeable {
 
     @Override
     public void close() throws IOException {
-        try {
-            definitions.close();
-        }
-        finally {
-            index.close();
-        }
+        definitions.close();
+        index.close();
     }
 }

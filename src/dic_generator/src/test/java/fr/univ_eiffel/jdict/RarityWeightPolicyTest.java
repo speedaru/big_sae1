@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RarityWeightPolicyTest {
-    private final WeightPolicy policy = new RarityWeightPolicy();
+    private final RarityWeightPolicy policy = new RarityWeightPolicy();
 
     @Test
     void mostFrequentWordWeighsOne() {

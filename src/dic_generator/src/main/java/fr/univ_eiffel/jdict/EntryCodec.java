@@ -16,9 +16,10 @@ public interface EntryCodec {
             return new JsonEntryCodec();
         }
 
-        return switch (compression) {
-            case CompressedEntryCodec.COMPRESSION -> new CompressedEntryCodec(new JsonEntryCodec());
-            default -> throw new IOException("unsupported compression: " + compression);
-        };
+        if (compression.equals(CompressedEntryCodec.COMPRESSION)) {
+            return new CompressedEntryCodec(new JsonEntryCodec());
+        }
+
+        throw new IOException("unsupported compression: " + compression);
     }
 }

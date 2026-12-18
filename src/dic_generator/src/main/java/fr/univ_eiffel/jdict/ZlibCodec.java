@@ -33,7 +33,7 @@ public class ZlibCodec {
             byte[] buffer = new byte[BUFFER_SIZE];
             while (!inflater.finished()) {
                 int length = inflater.inflate(buffer);
-                // nothing came out, the data is not finished and nothing more can come out
+                // stuck before the end of the data: it was cut short
                 if (length == 0 && !inflater.finished() && (inflater.needsInput() || inflater.needsDictionary())) {
                     throw new DataFormatException("truncated zlib data");
                 }

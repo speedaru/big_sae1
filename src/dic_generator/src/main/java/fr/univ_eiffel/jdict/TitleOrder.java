@@ -4,7 +4,7 @@ import module java.base;
 
 // normalized form first, then the plain String order
 public class TitleOrder implements Comparator<String> {
-    // uppercase and without diacritics: congrès gives CONGRES, cœur gives COEUR
+    // uppercase and without accents: congrès gives CONGRES, cœur gives COEUR
     public static String sortKey(String title) {
         String decomposed = Normalizer.normalize(title, Normalizer.Form.NFD);
 

@@ -49,7 +49,7 @@ public class WordWeightMaker {
                 return 1;
             }
 
-            WeightPolicy policy = new RarityWeightPolicy();
+            RarityWeightPolicy policy = new RarityWeightPolicy();
             for (String word : words) {
                 double weight = policy.weight(counter.count(word), counter.highestCount());
                 // the engine needs a decimal point whatever the language of the computer

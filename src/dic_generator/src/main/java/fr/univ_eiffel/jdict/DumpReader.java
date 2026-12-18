@@ -19,7 +19,7 @@ public class DumpReader implements AutoCloseable {
         XMLInputFactory factory = XMLInputFactory.newFactory();
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
-        // no DTD means no custom entities, the default limits would only reject the very long pages
+        // some pages are longer than the default xml limits, and without a DTD the limits are not needed
         factory.setProperty("jdk.xml.maxGeneralEntitySizeLimit", 0);
         factory.setProperty("jdk.xml.totalEntitySizeLimit", 0);
         factory.setProperty("jdk.xml.entityExpansionLimit", 0);

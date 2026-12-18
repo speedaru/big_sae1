@@ -57,7 +57,7 @@ public class DictionaryMaker {
     }
 
     // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.DictionaryMaker fr definitions
-    // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.DictionaryMaker fr compressed:definitions| java fr.univ_eiffel.DictionaryMaker fr definitions
+    // cat frwiktionary.xml.bz2 | java fr.univ_eiffel.DictionaryMaker fr compressed:definitions
     public static void main(String[] args) {
         if (args.length != 2) {
             System.err.println("usage: DictionaryMaker <language> <output name>  (bzip2 dump on stdin)");

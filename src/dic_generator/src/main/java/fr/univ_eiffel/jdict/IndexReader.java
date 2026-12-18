@@ -12,6 +12,7 @@ public class IndexReader implements Closeable {
     public IndexReader(Path path) throws IOException {
         file = new RandomAccessFile(path.toFile(), "r");
 
+        // a bad file is closed before the error, or it stays locked
         try {
             byte[] header = new byte[headerSize];
             if (file.length() < headerSize) {
