@@ -1,6 +1,6 @@
 # `.lex` dictionary format
 
-The `.lex` file is the binary dictionary of the L1 engine. `dictionnary_build` (and `bgl_dict_save`) writes it from a text dictionary; `dictionnary_lookup`, `solve` and `bgl_dict_load` read it. It stores a child-sibling tree of letters (a trie) as a flat array of cells, as in the professor's TP (`docs/l1/subject/arbre_lex_pour_moteur/`), plus one extra field: the word weight (L1 bis).
+The `.lex` file is the binary dictionary of the L1 engine. `dictionnary_build` (`bgl_dict_build`) writes it from a text dictionary; `dictionnary_lookup`, `solve` and the rest of the engine open it with `bgl_dict_open` and read the cells when they need them. It stores a child-sibling tree of letters (a trie) as a flat array of cells, as in the professor's TP (`docs/l1/subject/arbre_lex_pour_moteur/`), plus one extra field: the word weight (L1 bis).
 
 The code is `src/lex.c` and `src/trie.h` (`BglLexHeader`, `BglLexCell`), both internal. This file is the reference for anything else that has to read or write a `.lex` (Java for the weighted dictionary, PHP).
 
@@ -45,17 +45,25 @@ Cell `i` starts at `header_size + i * cell_size`. The reader must use the `heade
 - Siblings are in insertion order (the order of the words in the source `.txt`); the order is not sorted and a terminator can be anywhere in its list. Readers must not rely on an order.
 - Weights come from the `.txt` file (second token on a line, default `1.0`). A word listed twice is stored once, with the last weight.
 
-## What the loader checks
+## What the reader checks
 
-`bgl_lex_load` rejects the file (returns an error, nothing is loaded) if any of these is false:
+The engine never reads the whole tree at once (teacher's request): `bgl_dict_open` reads only the header, and each cell is read when a lookup or the solver needs it (`fseek` + `fread` in `BGL_DICT_ON_DISK`, from an array loaded once in `BGL_DICT_IN_MEMORY`). So the checks are split in two.
+
+When opening (`bgl_lex_read_header`), the file is refused (`bgl_dict_open` returns `NULL`, the apps exit 255) if any of these is false:
 
 - the file is at least 16 bytes, `header_size` is 16 and `cell_size` is 24;
-- `file size - header_size` is exactly `cell_count * cell_size`;
-- every `child` and `sibling` is `-1` or a valid index greater than the cell's own index;
-- an `elem` is `'A'`..`'Z'` or `0`; a terminator has no child and is not at the root; a letter cell has a child; words are at most 256 letters;
-- the number of terminators found equals `word_count`.
+- `cell_count` fits in an `int32` (cell indices are `int32`);
+- the file size is exactly `header_size + cell_count * cell_size`.
 
-A file written on a platform where the structs have another size (for example 32-bit x86 Linux, where a `double` is aligned on 4 bytes and the cell is 20 bytes) is rejected by this size check rather than misread.
+When a cell is read (`bgl_lex_cell_valid`), the lookup returns `BGL_LOOKUP_ERROR` (the apps exit 255) if any of these is false:
+
+- the index is below `cell_count`;
+- `sibling` is `-1` or a valid index greater than the cell's own index;
+- `elem` is `'A'`..`'Z'` or `0`; a terminator (`0`) has `child = -1`; a letter has a `child` that is a valid index greater than its own.
+
+Since every link points forward, a walk can never loop. A corrupted cell is only found if it is read, so a lookup that never reaches it still works, and `solve` can print some words before it stops on it. `word_count` is not checked (that would mean reading every cell).
+
+A file written on a platform where the structs have another size (for example 32-bit x86 Linux, where a `double` is aligned on 4 bytes and the cell is 20 bytes) is refused by the size checks rather than misread.
 
 ## Example
 
