@@ -7,6 +7,7 @@
 #include <boggle/dictionary.h>
 #include <boggle/io.h>
 #include <boggle/alloc.h>
+#include <boggle/log.h>
 
 static int g_failures = 0;
 
@@ -31,25 +32,27 @@ static void test_round_trip(void) {
     bgl_trie_insert_cstr(&src, "A", 5.0);
 
     CHECK(bgl_lex_save(&src, TMP_LEX));
-
-    BglTrie dst;
-    bgl_trie_create(&dst);
-    CHECK(bgl_lex_load(&dst, TMP_LEX));
-
-    CHECK(dst.word_count == 5);
-    CHECK(bgl_trie_contains_cstr(&dst, "CAR"));
-    CHECK(bgl_trie_contains_cstr(&dst, "CARE"));
-    CHECK(bgl_trie_contains_cstr(&dst, "CAT"));
-    CHECK(bgl_trie_contains_cstr(&dst, "DOG"));
-    CHECK(bgl_trie_contains_cstr(&dst, "A"));
-    CHECK(!bgl_trie_contains_cstr(&dst, "CA"));
-    CHECK(bgl_trie_has_prefix_cstr(&dst, "CA"));
-    CHECK(!bgl_trie_contains_cstr(&dst, "DO"));
-    CHECK(fabs(bgl_trie_word_weight_cstr(&dst, "CARE") - 2.5) < 1e-9);
-    CHECK(fabs(bgl_trie_word_weight_cstr(&dst, "A") - 5.0) < 1e-9);
-
     bgl_trie_destroy(&src);
-    bgl_trie_destroy(&dst);
+
+    BglDictionary* dict = bgl_dict_open(TMP_LEX, BGL_DICT_ON_DISK);
+    CHECK(dict != NULL);
+    if (!dict) {
+        return;
+    }
+
+    double weight = 0.0;
+    CHECK(bgl_dict_lookup_cstr(dict, "CAR", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "CARE", &weight) == BGL_LOOKUP_WORD);
+    CHECK(fabs(weight - 2.5) < 1e-9);
+    CHECK(bgl_dict_lookup_cstr(dict, "CAT", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "DOG", NULL) == BGL_LOOKUP_WORD);
+    CHECK(bgl_dict_lookup_cstr(dict, "A", &weight) == BGL_LOOKUP_WORD);
+    CHECK(fabs(weight - 5.0) < 1e-9);
+    CHECK(bgl_dict_lookup_cstr(dict, "CA", NULL) == BGL_LOOKUP_PREFIX);
+    CHECK(bgl_dict_lookup_cstr(dict, "DO", NULL) == BGL_LOOKUP_PREFIX);
+    CHECK(bgl_dict_lookup_cstr(dict, "B", NULL) == BGL_LOOKUP_ABSENT);
+
+    bgl_dict_close(dict);
 }
 
 static void test_layout(void) {
@@ -92,14 +95,16 @@ static void test_empty_trie(void) {
     BglTrie src;
     bgl_trie_create(&src);
     CHECK(bgl_lex_save(&src, TMP_LEX));
-
-    BglTrie dst;
-    bgl_trie_create(&dst);
-    CHECK(bgl_lex_load(&dst, TMP_LEX));
-    CHECK(dst.root == NULL && dst.word_count == 0);
-
     bgl_trie_destroy(&src);
-    bgl_trie_destroy(&dst);
+
+    BglDictionary* dict = bgl_dict_open(TMP_LEX, BGL_DICT_ON_DISK);
+    CHECK(dict != NULL);
+    if (!dict) {
+        return;
+    }
+
+    CHECK(bgl_dict_lookup_cstr(dict, "A", NULL) == BGL_LOOKUP_ABSENT);
+    bgl_dict_close(dict);
 }
 
 static void test_dictionary_round_trip(void) {
@@ -120,15 +125,39 @@ static void test_dictionary_round_trip(void) {
     }
 }
 
-// loads data as a .lex file and returns whether the loader accepted it
-static bool load_bytes(const void* data, size_t size) {
+// writes data as a .lex file and returns whether bgl_dict_open accepts its header
+static bool open_bytes(const void* data, size_t size) {
     CHECK(bgl_write_file(TMP_LEX, data, size));
 
-    BglTrie trie;
-    bgl_trie_create(&trie);
-    bool ok = bgl_lex_load(&trie, TMP_LEX);
-    bgl_trie_destroy(&trie);
-    return ok;
+    BglDictionary* dict = bgl_dict_open(TMP_LEX, BGL_DICT_ON_DISK);
+    if (!dict) {
+        return false;
+    }
+
+    bgl_dict_close(dict);
+    return true;
+}
+
+// writes data as a .lex file and looks up word in it
+static BglLookup lookup_in_bytes(const void* data, size_t size, const char* word) {
+    CHECK(bgl_write_file(TMP_LEX, data, size));
+
+    BglDictionary* dict = bgl_dict_open(TMP_LEX, BGL_DICT_ON_DISK);
+    CHECK(dict != NULL);
+    if (!dict) {
+        return BGL_LOOKUP_ERROR;
+    }
+
+    const BglLookup found = bgl_dict_lookup_cstr(dict, word, NULL);
+    bgl_dict_close(dict);
+    return found;
+}
+
+// writes the good file with its first cell replaced by cell, then looks up AB
+static BglLookup lookup_with_first_cell(const char* good, size_t size, char* bad, const BglLexCell* cell) {
+    memcpy(bad, good, size);
+    memcpy(bad + sizeof(BglLexHeader), cell, sizeof(*cell));
+    return lookup_in_bytes(bad, size, "AB");
 }
 
 static void test_corrupted_files(void) {
@@ -144,58 +173,52 @@ static void test_corrupted_files(void) {
     if (!good) {
         return;
     }
-    CHECK(load_bytes(good, size));
+    CHECK(open_bytes(good, size));
+    CHECK(lookup_in_bytes(good, size, "AB") == BGL_LOOKUP_WORD);
 
-    // truncated and too small
-    CHECK(!load_bytes(good, size - 1));
-    CHECK(!load_bytes(good, 3));
-    CHECK(!load_bytes(good, 0));
+    bgl_log_pause();
+
+    // the header is checked when opening: truncated and too small
+    CHECK(!open_bytes(good, size - 1));
+    CHECK(!open_bytes(good, 3));
+    CHECK(!open_bytes(good, 0));
 
     // wrong header size
     char* bad = (char*)BGL_MALLOC(size);
     memcpy(bad, good, size);
-    uint32_t wrong = 99;
+    const uint32_t wrong = 99;
     memcpy(bad, &wrong, sizeof(wrong));
-    CHECK(!load_bytes(bad, size));
+    CHECK(!open_bytes(bad, size));
+
+    // the cells are checked when they're read
+    BglLexCell first;
+    memcpy(&first, good + sizeof(BglLexHeader), sizeof(first));
 
     // child pointing back to itself (cycle)
-    memcpy(bad, good, size);
-    BglLexCell cell;
-    memcpy(&cell, bad + sizeof(BglLexHeader), sizeof(cell));
+    BglLexCell cell = first;
     cell.child = 0;
-    memcpy(bad + sizeof(BglLexHeader), &cell, sizeof(cell));
-    CHECK(!load_bytes(bad, size));
+    CHECK(lookup_with_first_cell(good, size, bad, &cell) == BGL_LOOKUP_ERROR);
 
     // index out of range
-    memcpy(bad, good, size);
-    memcpy(&cell, bad + sizeof(BglLexHeader), sizeof(cell));
+    cell = first;
     cell.child = 1000;
-    memcpy(bad + sizeof(BglLexHeader), &cell, sizeof(cell));
-    CHECK(!load_bytes(bad, size));
+    CHECK(lookup_with_first_cell(good, size, bad, &cell) == BGL_LOOKUP_ERROR);
 
     // lowercase letter
-    memcpy(bad, good, size);
-    memcpy(&cell, bad + sizeof(BglLexHeader), sizeof(cell));
+    cell = first;
     cell.elem = 'a';
-    memcpy(bad + sizeof(BglLexHeader), &cell, sizeof(cell));
-    CHECK(!load_bytes(bad, size));
+    CHECK(lookup_with_first_cell(good, size, bad, &cell) == BGL_LOOKUP_ERROR);
 
-    // word count lies
-    memcpy(bad, good, size);
-    uint32_t words = 7;
-    memcpy(bad + sizeof(uint32_t), &words, sizeof(words));
-    CHECK(!load_bytes(bad, size));
+    bgl_log_unpause();
 
     BGL_FREE(bad);
     BGL_FREE(good);
 }
 
 static void test_missing_file(void) {
-    BglTrie trie;
-    bgl_trie_create(&trie);
-    CHECK(!bgl_lex_load(&trie, "this_file_does_not_exist.lex"));
-    bgl_trie_destroy(&trie);
+    bgl_log_pause();
     CHECK(bgl_dict_open("this_file_does_not_exist.lex", BGL_DICT_ON_DISK) == NULL);
+    bgl_log_unpause();
 }
 
 int main(void) {
