@@ -52,6 +52,4 @@ BGL_API bool bgl_grid_set(BglGrid* grid, int row, int col, const char* letters);
 // fills out_neighbors with the connected neighbors of pos and returns how many were written
 BGL_API int bgl_grid_neighbors(const BglGrid* grid, BglPos pos, BglPos out_neighbors[BGL_GRID_NEIGHBOR_COUNT]);
 
-// BGL_API void bgl_path_destroy(BglPath* path);
-
 #endif /* BGL_GRID_H */

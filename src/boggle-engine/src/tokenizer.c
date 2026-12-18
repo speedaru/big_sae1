@@ -60,10 +60,6 @@ void bgl_tokenizer_destroy(BglTokenizer* this) {
     BGL_LOG_T("destroyed tokenizer");
 }
 
-bool bgl_tokenizer_finished(BglTokenizer* this) {
-    return this->it >= this->bufferEnd;
-}
-
 bool bgl_tokenizer_next(BglTokenizer* this, BglToken* outToken) {
     assert(this);
 
@@ -81,17 +77,12 @@ bool bgl_tokenizer_next(BglTokenizer* this, BglToken* outToken) {
     return outToken->end >= outToken->start && outToken->start < this->bufferEnd;
 }
 
-void bgl_tokenizer_reset(BglTokenizer* this) {
-    this->it = this->bufferStart;
-}
-
 void bgl_tokenizer_swap(BglTokenizer* this, const char* newBuff, size_t len) {
     // swap buff and reset iterator
     this->bufferStart = newBuff;
     this->bufferEnd = newBuff + len;
     this->it = newBuff;
 }
-
 
 static const char* tokenizer_find_next_token(const char* start, const char* end, const char* delimiter, size_t delimiterLen) {
     for (const char* it = start; it < end - delimiterLen + 1; it++) {
