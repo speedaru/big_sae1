@@ -7,7 +7,7 @@ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
 
 import javax.xml.stream.XMLStreamException;
 
-public final class DictionaryMaker {
+public class DictionaryMaker {
     private static final DateTimeFormatter CREATION_DATE = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC);
 
     private record TitledRange(String title, IndexEntry range) { }

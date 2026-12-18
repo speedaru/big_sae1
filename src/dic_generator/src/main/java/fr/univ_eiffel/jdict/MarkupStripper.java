@@ -1,7 +1,7 @@
 package fr.univ_eiffel.jdict;
 
 // keeps the readable text of a media wiki definition
-public final class MarkupStripper {
+public class MarkupStripper {
     private MarkupStripper() {
     }
 

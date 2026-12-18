@@ -2,7 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import module java.base;
 
-public final class EnglishWiktionaryParser implements DefinitionParser {
+public class EnglishWiktionaryParser implements DefinitionParser {
     private static final String ENGLISH_SECTION = "English";
     private static final String DEFINITION_PREFIX = "# ";
     private static final String SUB_DEFINITION_PREFIX = "## ";

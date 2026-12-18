@@ -1,7 +1,7 @@
 package fr.univ_eiffel.jdict;
 
 // counts the letters A-Z of a string and which letter follows which inside a word
-public final class LetterCounter {
+public class LetterCounter {
     private static final int ALPHABET = 26;
 
     private final long[] letters = new long[ALPHABET];
@@ -10,21 +10,19 @@ public final class LetterCounter {
     public void add(String text) {
         int previous = -1;
 
+        // without accents, so é counts as E
         for (char ch : TitleOrder.sortKey(text).toCharArray()) {
-            String normalized = WordNormalizer.normalize(String.valueOf(ch));
-            if (normalized == null) {
-                previous = -1;
+            if (ch < 'A' || ch > 'Z') {
+                previous = -1; // end of a word
                 continue;
             }
 
-            for (char letter : normalized.toCharArray()) {
-                int index = letter - 'A';
-                letters[index]++;
-                if (previous >= 0) {
-                    pairs[previous][index]++;
-                }
-                previous = index;
+            int index = ch - 'A';
+            letters[index]++;
+            if (previous >= 0) {
+                pairs[previous][index]++;
             }
+            previous = index;
         }
     }
 

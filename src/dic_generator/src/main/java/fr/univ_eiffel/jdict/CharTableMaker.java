@@ -3,7 +3,7 @@ package fr.univ_eiffel.jdict;
 import module java.base;
 
 // letter frequencies of a dictionary in the file format of the game engine
-public final class CharTableMaker {
+public class CharTableMaker {
     static final double DEFAULT_DIGRAM_THRESHOLD = 0.9;
     static final long DEFAULT_MIN_OCCURRENCES = 100;
     private static final int TOTAL_WEIGHT = 10_000;

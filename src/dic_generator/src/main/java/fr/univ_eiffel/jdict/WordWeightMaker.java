@@ -3,7 +3,7 @@ package fr.univ_eiffel.jdict;
 import module java.base;
 
 // adds to a word list the weights found in a text, in the dictionary format of the game engine
-public final class WordWeightMaker {
+public class WordWeightMaker {
     // one word per line
     static List<String> readWords(Path file) throws IOException {
         List<String> words = new ArrayList<>();

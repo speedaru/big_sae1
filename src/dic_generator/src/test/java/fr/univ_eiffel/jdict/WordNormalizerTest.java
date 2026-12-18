@@ -26,14 +26,15 @@ class WordNormalizerTest {
             "æon, AEON",
             "Straße, STRASSE",
             "ÿ, Y",
-            "a, A"
+            "a, A",
+            "naïvé, NAIVE"
     })
     void normalizesToUppercaseAZ(String input, String expected) {
         assertEquals(expected, WordNormalizer.normalize(input));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"l'été", "peut-être", "abc3", "42", "a b", "chat!", "naïvé", "日本", "😀"})
+    @ValueSource(strings = {"l'été", "peut-être", "abc3", "42", "a b", "chat!", "日本", "😀"})
     void rejectsWordsWithOtherCharacters(String input) {
         assertNull(WordNormalizer.normalize(input));
     }

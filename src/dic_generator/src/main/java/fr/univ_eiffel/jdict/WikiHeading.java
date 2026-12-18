@@ -1,7 +1,7 @@
 package fr.univ_eiffel.jdict;
 
 // lines such as "=== {{S|nom|fr}} ==="
-final class WikiHeading {
+class WikiHeading {
     private WikiHeading() { }
 
     // number of = characters at the start of the line

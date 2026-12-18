@@ -3,7 +3,7 @@ package fr.univ_eiffel.jdict;
 import module java.base;
 
 // definitions that start with templates such as {{sigle|fr}} are abbreviations
-public final class AbbreviationTemplates {
+public class AbbreviationTemplates {
     private final Set<String> names;
 
     // lowercase template names

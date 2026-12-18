@@ -2,7 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import module java.base;
 
-public final class IndexReader implements Closeable {
+public class IndexReader implements Closeable {
     private static final int ENTRY_SIZE = 8;
 
     private final RandomAccessFile file;

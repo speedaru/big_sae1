@@ -3,7 +3,7 @@ package fr.univ_eiffel.jdict;
 import module java.base;
 
 // extract the sorted words in the dictionary for the game engine
-public final class NormalizedExtractor {
+public class NormalizedExtractor {
     private final Language language;
 
     public NormalizedExtractor(Language language) {
@@ -19,7 +19,7 @@ public final class NormalizedExtractor {
                 continue;
             }
 
-            String word = normalizedForm(entry.title());
+            String word = WordNormalizer.normalize(entry.title());
             if (word != null) {
                 words.add(word);
             }
@@ -64,11 +64,6 @@ public final class NormalizedExtractor {
             }
         }
         return false;
-    }
-
-    // null for invalid words
-    private static String normalizedForm(String title) {
-        return WordNormalizer.normalize(TitleOrder.sortKey(title));
     }
 
     static Set<String> parseTypes(String types) {

@@ -2,7 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import module java.base;
 
-public final class IndexWriter {
+public class IndexWriter {
     static final String HEADER = "DICTINDX";
 
     // entries must already be sorted

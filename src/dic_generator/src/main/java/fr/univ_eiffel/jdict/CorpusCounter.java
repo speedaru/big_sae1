@@ -3,7 +3,7 @@ package fr.univ_eiffel.jdict;
 import module java.base;
 
 // counts how often the words of a list appear in a text
-public final class CorpusCounter {
+public class CorpusCounter {
     private final Set<String> words;
     private final Map<String, Long> counts = new HashMap<>();
     private final WordExtractor extractor = new WordExtractor();
@@ -16,7 +16,7 @@ public final class CorpusCounter {
     public void addLine(String line) {
         for (String rawWord : extractor.extractWords(line)) {
             // same normalization as the words of the list
-            String word = WordNormalizer.normalize(TitleOrder.sortKey(rawWord));
+            String word = WordNormalizer.normalize(rawWord);
             if (word != null && words.contains(word)) {
                 long count = counts.getOrDefault(word, 0L) + 1;
                 counts.put(word, count);

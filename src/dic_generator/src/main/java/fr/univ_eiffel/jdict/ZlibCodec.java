@@ -2,7 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import module java.base;
 
-public final class ZlibCodec {
+public class ZlibCodec {
     private static final int BUFFER_SIZE = 4096;
 
     public byte[] compress(byte[] data) {
@@ -33,6 +33,7 @@ public final class ZlibCodec {
             byte[] buffer = new byte[BUFFER_SIZE];
             while (!inflater.finished()) {
                 int length = inflater.inflate(buffer);
+                // nothing came out, the data is not finished and nothing more can come out
                 if (length == 0 && !inflater.finished() && (inflater.needsInput() || inflater.needsDictionary())) {
                     throw new DataFormatException("truncated zlib data");
                 }

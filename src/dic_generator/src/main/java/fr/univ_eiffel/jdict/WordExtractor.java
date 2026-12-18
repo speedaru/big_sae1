@@ -3,7 +3,7 @@ package fr.univ_eiffel.jdict;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class WordExtractor {
+public class WordExtractor {
     // split words by non letter characters
     public List<String> extractWords(String line) {
         List<String> words = new ArrayList<>();

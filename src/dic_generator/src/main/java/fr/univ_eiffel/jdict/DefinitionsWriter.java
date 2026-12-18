@@ -5,7 +5,7 @@ import module java.base;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 // header line, then the list of entries
-public final class DefinitionsWriter implements Closeable {
+public class DefinitionsWriter implements Closeable {
     private final OutputStream out;
     private final EntryCodec codec;
     private long position = 0;

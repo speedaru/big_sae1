@@ -2,7 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import module java.base;
 
-public final class DictionaryReader implements Closeable {
+public class DictionaryReader implements Closeable {
     private final IndexReader index;
     private final RandomAccessFile definitions;
     private final EntryCodec codec;

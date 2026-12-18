@@ -2,7 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import module java.base;
 
-public final class FrenchWiktionaryParser implements DefinitionParser {
+public class FrenchWiktionaryParser implements DefinitionParser {
     private static final String FRENCH_SECTION = "{{langue|fr}}";
     private static final String LANGUAGE_CODE = "fr";
     private static final String TYPE_PREFIX = "{{S|";

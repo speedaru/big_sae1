@@ -2,7 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import module java.base;
 
-public final class DictionarySearcher {
+public class DictionarySearcher {
     private static final String YAML_PREFIX = "yaml:";
     // the exit codes of dictionnary_lookup in the engine
     private static final int FOUND = 0;

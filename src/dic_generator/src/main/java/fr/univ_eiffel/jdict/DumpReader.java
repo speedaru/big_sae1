@@ -8,7 +8,7 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
 // reads the pages of a dump one after the other
-public final class DumpReader implements AutoCloseable {
+public class DumpReader implements AutoCloseable {
     private static final int WORD_NAMESPACE = 0;
 
     private final XMLStreamReader reader;

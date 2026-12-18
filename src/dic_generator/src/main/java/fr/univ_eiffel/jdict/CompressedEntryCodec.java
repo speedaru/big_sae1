@@ -3,7 +3,7 @@ package fr.univ_eiffel.jdict;
 import module java.base;
 
 // compresses what another codec produces
-public final class CompressedEntryCodec implements EntryCodec {
+public class CompressedEntryCodec implements EntryCodec {
     public static final String COMPRESSION = "zlib";
 
     private final EntryCodec inner;
