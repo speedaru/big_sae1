@@ -13,6 +13,7 @@ bin/
 obj/
 
 # L3 web server (PHP): dependencies and secrets
-src/web_server/vendor/
-src/web_server/config.php
-src/web_server/storage/
+src/web-server/vendor/
+src/web-server/config.php
+src/web-server/storage/
+src/web-server/.env.local
