@@ -48,6 +48,12 @@ SELECT * FROM player_history(7, 20, 0);
 
 Un id inconnu renvoie 0 ligne. Un joueur supprimé apparaît comme `[supprimé]` dans `game_details`.
 
+## Tentatives de connexion
+
+`login_attempt` garde les échecs de connexion pour limiter les essais (utilisée par L3). L'email et l'IP sont
+stockés en empreinte HMAC-SHA256 (64 caractères hexadécimaux), jamais en clair : la base refuse toute autre forme.
+L3 supprime les lignes anciennes.
+
 ## Index JSON
 
 - `idx_game_data_gin` : GIN `jsonb_path_ops` sur `game.data`, pour les requêtes `data @> '{...}'`

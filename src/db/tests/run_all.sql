@@ -6,3 +6,4 @@
 \i tests/test_indexes.sql
 \i tests/test_game_details.sql
 \i tests/test_player_history.sql
+\i tests/test_login_attempts.sql
