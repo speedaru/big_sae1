@@ -22,6 +22,7 @@ require_once __DIR__ . '/functions.php';
     <?php else: ?>
         <p><a href="login.php">Se connecter</a></p>
         <p><a href="register.php">Créer un compte</a></p>
+        <p><a href="forgot-password.php">Mot de passe oublié ?</a></p>
     <?php endif; ?>
 </body>
 </html>

@@ -31,11 +31,15 @@ class User {
     }
 
     public static function create(string $username, string $email, string $password): self {
+        return new self($username, $email, self::hashPassword($password));
+    }
+
+    public static function hashPassword(string $password): string {
         if (mb_strlen($password) < self::MIN_PASSWORD_LENGTH) {
             throw new InvalidArgumentException('Le mot de passe doit contenir au moins ' . self::MIN_PASSWORD_LENGTH . ' caractères.');
         }
 
-        return new self($username, $email, password_hash($password, PASSWORD_DEFAULT));
+        return password_hash($password, PASSWORD_DEFAULT);
     }
 
     public function verifyPassword(string $password): bool {

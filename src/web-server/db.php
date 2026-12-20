@@ -31,6 +31,10 @@ else {
         'DB_PASS' => getenv('DB_PASS'),
         'DB_SSLMODE' => getenv('DB_SSLMODE') ?: 'require',
         'APP_SECRET' => getenv('APP_SECRET') ?: '',
+        'RELAY_API_KEY' => getenv('RELAY_API_KEY') ?: '',
+        'SMTP_PASS' => getenv('SMTP_PASS') ?: '',
+        'SMTP_USER' => getenv('SMTP_USER') ?: '',
+        'APP_URL' => getenv('APP_URL') ?: '',
     ];
 }
 

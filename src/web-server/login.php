@@ -72,6 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p role="status">Votre compte est prêt, vous pouvez vous connecter.</p>
     <?php endif; ?>
 
+    <?php if (isset($_GET['reset'])): ?>
+        <p role="status">Mot de passe modifié, vous pouvez vous connecter.</p>
+    <?php endif; ?>
+
     <?php if ($error !== null): ?>
         <p role="alert"><?= e($error) ?></p>
     <?php endif; ?>
@@ -89,6 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <p><a href="register.php">Créer un compte</a></p>
+    <p><a href="forgot-password.php">Mot de passe oublié ?</a></p>
     <p><a href="index.php">Accueil</a></p>
 </body>
 </html>

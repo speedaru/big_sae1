@@ -30,3 +30,8 @@ function postString(string $key): string {
     $value = $_POST[$key] ?? '';
     return is_string($value) ? $value : '';
 }
+
+function getString(string $key): string {
+    $value = $_GET[$key] ?? '';
+    return is_string($value) ? $value : '';
+}
