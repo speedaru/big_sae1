@@ -1,13 +1,15 @@
 <?php
 // functions.php - shared functions
 
+const CSRF_TOKEN_BYTES = 32;
+
 function e(?string $value): string {
     return htmlspecialchars($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function csrfToken(): string {
     if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        $_SESSION['csrf'] = bin2hex(random_bytes(CSRF_TOKEN_BYTES));
     }
 
     return $_SESSION['csrf'];
@@ -22,4 +24,9 @@ function verifyCsrf(): void {
         http_response_code(403);
         exit('Requête refusée');
     }
+}
+
+function postString(string $key): string {
+    $value = $_POST[$key] ?? '';
+    return is_string($value) ? $value : '';
 }

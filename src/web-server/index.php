@@ -1,11 +1,8 @@
 <?php
 // index.php - home page
 
-require __DIR__ . '/db.php';
 require __DIR__ . '/session.php';
 require_once __DIR__ . '/functions.php';
-
-$playerCount = $pdo->query('SELECT COUNT(*) FROM player')->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -15,6 +12,16 @@ $playerCount = $pdo->query('SELECT COUNT(*) FROM player')->fetchColumn();
 </head>
 <body>
     <h1>Boggle</h1>
-    <p>Base de données connectée, joueurs : <?= e((string) $playerCount) ?></p>
+
+    <?php if (isset($_SESSION['playerId'])): ?>
+        <p>Connecté en tant que <?= e($_SESSION['username']) ?></p>
+        <form method="post" action="logout.php">
+            <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+            <button type="submit">Se déconnecter</button>
+        </form>
+    <?php else: ?>
+        <p><a href="login.php">Se connecter</a></p>
+        <p><a href="register.php">Créer un compte</a></p>
+    <?php endif; ?>
 </body>
 </html>

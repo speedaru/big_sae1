@@ -1,11 +1,15 @@
 <?php
 // db.php - database connection
 
+const PG_UNIQUE_VIOLATION = '23505';
+
 function loadEnv(string $path): array {
     $config = [];
     foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
         $line = trim($line);
-        if ($line === '' || str_starts_with($line, '#')) continue;
+        if ($line === '' || str_starts_with($line, '#')) {
+            continue;
+        }
 
         [$key, $value] = explode('=', $line, 2);
         $config[trim($key)] = trim($value);
@@ -26,6 +30,7 @@ else {
         'DB_USER' => getenv('DB_USER'),
         'DB_PASS' => getenv('DB_PASS'),
         'DB_SSLMODE' => getenv('DB_SSLMODE') ?: 'require',
+        'APP_SECRET' => getenv('APP_SECRET') ?: '',
     ];
 }
 
