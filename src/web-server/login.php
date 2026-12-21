@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $query->bindParam(':id', $playerId, PDO::PARAM_INT);
             $query->execute();
 
-            header('Location: index.php');
+            header('Location: games.php');
             exit;
         }
 
@@ -63,37 +63,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Boggle - Connexion</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Se connecter</h1>
+    <?php require __DIR__ . '/header.php'; ?>
 
-    <?php if (isset($_GET['created'])): ?>
-        <p role="status">Votre compte est prêt, vous pouvez vous connecter.</p>
-    <?php endif; ?>
+    <main>
+        <h1>Se connecter</h1>
 
-    <?php if (isset($_GET['reset'])): ?>
-        <p role="status">Mot de passe modifié, vous pouvez vous connecter.</p>
-    <?php endif; ?>
+        <?php if (isset($_GET['created'])): ?>
+            <p role="status">Votre compte est prêt, vous pouvez vous connecter.</p>
+        <?php endif; ?>
 
-    <?php if ($error !== null): ?>
-        <p role="alert"><?= e($error) ?></p>
-    <?php endif; ?>
+        <?php if (isset($_GET['reset'])): ?>
+            <p role="status">Mot de passe modifié, vous pouvez vous connecter.</p>
+        <?php endif; ?>
 
-    <form method="post" action="login.php">
-        <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+        <?php if ($error !== null): ?>
+            <p role="alert"><?= e($error) ?></p>
+        <?php endif; ?>
 
-        <label for="email">Adresse e-mail</label>
-        <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
+        <form method="post" action="login.php">
+            <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
 
-        <label for="password">Mot de passe</label>
-        <input type="password" id="password" name="password" required>
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
 
-        <button type="submit">Se connecter</button>
-    </form>
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="password" required>
 
-    <p><a href="register.php">Créer un compte</a></p>
-    <p><a href="forgot-password.php">Mot de passe oublié ?</a></p>
-    <p><a href="index.php">Accueil</a></p>
+            <button type="submit">Se connecter</button>
+        </form>
+
+        <p><a href="register.php">Créer un compte</a></p>
+        <p><a href="forgot-password.php">Mot de passe oublié ?</a></p>
+        <p><a href="index.php">Accueil</a></p>
+    </main>
+
+    <?php require __DIR__ . '/footer.php'; ?>
 </body>
 </html>
