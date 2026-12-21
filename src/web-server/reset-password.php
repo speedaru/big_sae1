@@ -50,30 +50,38 @@ if ($row && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Boggle - Nouveau mot de passe</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Choisissez un nouveau mot de passe</h1>
+    <?php require __DIR__ . '/header.php'; ?>
 
-    <?php if ($error !== null): ?>
-        <p role="alert"><?= e($error) ?></p>
-    <?php endif; ?>
+    <main>
+        <h1>Choisissez un nouveau mot de passe</h1>
 
-    <?php if ($row): ?>
-        <form method="post" action="reset-password.php">
-            <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
-            <input type="hidden" name="token" value="<?= e($token) ?>">
+        <?php if ($error !== null): ?>
+            <p role="alert"><?= e($error) ?></p>
+        <?php endif; ?>
 
-            <label for="password">Nouveau mot de passe (<?= User::MIN_PASSWORD_LENGTH ?> caractères minimum)</label>
-            <input type="password" id="password" name="password" required minlength="<?= User::MIN_PASSWORD_LENGTH ?>">
+        <?php if ($row): ?>
+            <form method="post" action="reset-password.php">
+                <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+                <input type="hidden" name="token" value="<?= e($token) ?>">
 
-            <button type="submit">Changer mon mot de passe</button>
-        </form>
-    <?php else: ?>
-        <p role="alert">Ce lien n’est pas valide ou a expiré.</p>
-        <p><a href="forgot-password.php">En demander un nouveau</a></p>
-    <?php endif; ?>
+                <label for="password">Nouveau mot de passe (<?= User::MIN_PASSWORD_LENGTH ?> caractères minimum)</label>
+                <input type="password" id="password" name="password" required minlength="<?= User::MIN_PASSWORD_LENGTH ?>">
 
-    <p><a href="index.php">Accueil</a></p>
+                <button type="submit">Changer mon mot de passe</button>
+            </form>
+        <?php else: ?>
+            <p role="alert">Ce lien n’est pas valide ou a expiré.</p>
+            <p><a href="forgot-password.php">En demander un nouveau</a></p>
+        <?php endif; ?>
+
+        <p><a href="index.php">Accueil</a></p>
+    </main>
+
+    <?php require __DIR__ . '/footer.php'; ?>
 </body>
 </html>

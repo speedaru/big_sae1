@@ -1,0 +1,15 @@
+/* color scheme of the site */
+:root {
+    --page-background: #faf6ef;
+    --text: #2b2118;
+    --text-secondary: #5c4a3a;
+    --accent: #7c3f12;
+    --accent-hover: #5a2d0c;
+    --accent-text: #ffffff;
+    --tile-background: #f1d9a7;
+    --tile-border: #7c3f12;
+    --tile-text: #2b2118;
+    --border: #9ca3af;
+    --error: #a4161a;
+    --success: #1b6b33;
+}

@@ -53,25 +53,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Boggle - Mot de passe oublié</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Mot de passe oublié ?</h1>
+    <?php require __DIR__ . '/header.php'; ?>
 
-    <?php if ($sent): ?>
-        <p role="status">Si un compte correspond, un e-mail vient d’être envoyé.</p>
-    <?php endif; ?>
+    <main>
+        <h1>Mot de passe oublié ?</h1>
 
-    <form method="post" action="forgot-password.php">
-        <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+        <?php if ($sent): ?>
+            <p role="status">Si un compte correspond, un e-mail vient d’être envoyé.</p>
+        <?php endif; ?>
 
-        <label for="email">Adresse e-mail</label>
-        <input type="email" id="email" name="email" required>
+        <form method="post" action="forgot-password.php">
+            <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
 
-        <button type="submit">M’envoyer un lien</button>
-    </form>
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email" required>
 
-    <p><a href="login.php">Se connecter</a></p>
-    <p><a href="index.php">Accueil</a></p>
+            <button type="submit">M’envoyer un lien</button>
+        </form>
+
+        <p><a href="login.php">Se connecter</a></p>
+        <p><a href="index.php">Accueil</a></p>
+    </main>
+
+    <?php require __DIR__ . '/footer.php'; ?>
 </body>
 </html>

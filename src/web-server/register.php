@@ -63,30 +63,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Boggle - Inscription</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Créer un compte</h1>
+    <?php require __DIR__ . '/header.php'; ?>
 
-    <?php if ($error !== null): ?>
-        <p role="alert"><?= e($error) ?></p>
-    <?php endif; ?>
+    <main>
+        <h1>Créer un compte</h1>
 
-    <form method="post" action="register.php">
-        <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+        <?php if ($error !== null): ?>
+            <p role="alert"><?= e($error) ?></p>
+        <?php endif; ?>
 
-        <label for="username">Pseudo</label>
-        <input type="text" id="username" name="username" value="<?= e($username) ?>" required minlength="<?= User::MIN_USERNAME_LENGTH ?>" maxlength="<?= User::MAX_USERNAME_LENGTH ?>">
+        <form method="post" action="register.php">
+            <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
 
-        <label for="email">Adresse e-mail</label>
-        <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
+            <label for="username">Pseudo</label>
+            <input type="text" id="username" name="username" value="<?= e($username) ?>" required minlength="<?= User::MIN_USERNAME_LENGTH ?>" maxlength="<?= User::MAX_USERNAME_LENGTH ?>">
 
-        <label for="password">Mot de passe (<?= User::MIN_PASSWORD_LENGTH ?> caractères minimum)</label>
-        <input type="password" id="password" name="password" required minlength="<?= User::MIN_PASSWORD_LENGTH ?>">
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
 
-        <button type="submit">Créer mon compte</button>
-    </form>
+            <label for="password">Mot de passe (<?= User::MIN_PASSWORD_LENGTH ?> caractères minimum)</label>
+            <input type="password" id="password" name="password" required minlength="<?= User::MIN_PASSWORD_LENGTH ?>">
 
-    <p><a href="index.php">Accueil</a></p>
+            <button type="submit">Créer mon compte</button>
+        </form>
+
+        <p><a href="index.php">Accueil</a></p>
+    </main>
+
+    <?php require __DIR__ . '/footer.php'; ?>
 </body>
 </html>

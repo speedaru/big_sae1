@@ -3,6 +3,10 @@
 
 const CSRF_TOKEN_BYTES = 32;
 
+// for footer and privacy page
+const AUTHOR_NAME = 'Iegor TAFTAI';
+const CONTACT_EMAIL = 'iegor.taftai@edu.univ-eiffel.fr';
+
 function e(?string $value): string {
     return htmlspecialchars($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
@@ -34,4 +38,11 @@ function postString(string $key): string {
 function getString(string $key): string {
     $value = $_GET[$key] ?? '';
     return is_string($value) ? $value : '';
+}
+
+function requireLogin(): void {
+    if (!isset($_SESSION['playerId'])) {
+        header('Location: login.php');
+        exit;
+    }
 }
