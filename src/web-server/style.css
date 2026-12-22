@@ -212,3 +212,60 @@ td {
 [role="status"] {
     color: var(--success);
 }
+
+/* phones */
+@media (max-width: 600px) {
+    header,
+    footer {
+        justify-content: center;
+        padding: 0.8rem 1rem;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+        width: 100%;
+    }
+
+    /* buttons fill their row */
+    nav .button,
+    nav form,
+    nav button {
+        flex: 1 1 auto;
+        text-align: center;
+    }
+
+    main {
+        padding: 1rem;
+    }
+
+    .hero {
+        padding: 1rem 0;
+    }
+
+    .hero > div:first-child {
+        text-align: center;
+    }
+
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+
+    .grid {
+        grid-template-columns: repeat(4, 3.2rem);
+    }
+
+    .tile {
+        height: 3.2rem;
+        font-size: 1.4rem;
+    }
+
+    .rules h2 {
+        text-align: center;
+    }
+
+    th,
+    td {
+        padding: 0.5rem 0.2rem;
+    }
+}
