@@ -40,10 +40,19 @@ $letters = ['M', 'O', 'T', 'S', 'R', 'A', 'I', 'E', 'L', 'U', 'N', 'O', 'J', 'E'
 
         <section class="rules">
             <h2>Comment jouer</h2>
-            <ol>
-                <li>Relie des lettres voisines, diagonales comprises.</li>
-                <li>N’utilise chaque case qu’une fois par mot.</li>
-                <li>Marque des points avec les mots du dictionnaire.</li>
+            <ol class="cards">
+                <li>
+                    <h3>1. Relie</h3>
+                    <p>Des lettres voisines, diagonales comprises.</p>
+                </li>
+                <li>
+                    <h3>2. Sans répéter</h3>
+                    <p>Chaque case une seule fois par mot.</p>
+                </li>
+                <li>
+                    <h3>3. Marque</h3>
+                    <p>Des points avec les mots du dictionnaire.</p>
+                </li>
             </ol>
         </section>
     </main>
