@@ -185,8 +185,56 @@ input {
     margin: 0.3rem auto;
 }
 
+label {
+    margin-top: 0.8rem;
+    font-weight: 600;
+    text-align: left;
+}
+
 input {
-    padding: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--input-background);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+}
+
+input:focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--tile-background);
+}
+
+/* eye button inside the field */
+.password-field {
+    position: relative;
+    max-width: 20rem;
+    margin: 0 auto;
+}
+
+.password-field input {
+    padding-right: 3rem;
+}
+
+main form .password-field button {
+    position: absolute;
+    top: 50%;
+    right: 0.3rem;
+    display: flex;
+    margin: 0;
+    padding: 0.3rem;
+    background: transparent;
+    border: none;
+    transform: translateY(-50%);
+}
+
+.password-field img {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+main form .password-field button:hover {
+    background: var(--tile-background);
 }
 
 main form button {

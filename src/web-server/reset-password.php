@@ -22,6 +22,10 @@ if ($row && $_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
 
     try {
+        if (postString('password') !== postString('passwordConfirm')) {
+            throw new InvalidArgumentException('Les deux mots de passe sont différents.');
+        }
+
         $hashedPassword = User::hashPassword(postString('password'));
         $playerId = (int) $row['player_id'];
 
@@ -53,6 +57,7 @@ if ($row && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Boggle - Nouveau mot de passe</title>
     <link rel="stylesheet" href="style.css">
+    <script src="password.js" defer></script>
 </head>
 <body>
     <?php require __DIR__ . '/header.php'; ?>
@@ -71,6 +76,9 @@ if ($row && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <label for="password">Nouveau mot de passe (<?= User::MIN_PASSWORD_LENGTH ?> caractères minimum)</label>
                 <input type="password" id="password" name="password" required minlength="<?= User::MIN_PASSWORD_LENGTH ?>">
+
+                <label for="passwordConfirm">Confirmez le nouveau mot de passe</label>
+                <input type="password" id="passwordConfirm" name="passwordConfirm" required minlength="<?= User::MIN_PASSWORD_LENGTH ?>">
 
                 <button type="submit">Changer mon mot de passe</button>
             </form>

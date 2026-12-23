@@ -66,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Boggle - Connexion</title>
     <link rel="stylesheet" href="style.css">
+    <script src="password.js" defer></script>
 </head>
 <body>
     <?php require __DIR__ . '/header.php'; ?>
