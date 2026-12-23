@@ -1,7 +1,7 @@
 // password.js - show or hide the password fields
 
-const SHOW_ICON = 'icons/eye.svg';
-const HIDE_ICON = 'icons/eye-off.svg';
+const SHOW_ICON = 'images/eye.svg';
+const HIDE_ICON = 'images/eye-off.svg';
 
 for (const input of document.querySelectorAll('input[type="password"]')) {
     const wrapper = document.createElement('div');
